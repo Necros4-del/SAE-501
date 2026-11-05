@@ -8,3 +8,6 @@ configs/opnsense/config-backup-private.xml
 *.iso
 vm/opnsense-current.xml
 configs/ssh/admin_key.pub
+
+# Fichiers générés pendant le déploiement
+runtime/
