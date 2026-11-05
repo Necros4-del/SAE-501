@@ -1,0 +1,145 @@
+services:
+  client1:
+    build:
+      context: ./images/client
+    container_name: sae-client1
+    hostname: client1
+    dns:
+      - 10.10.20.10
+    networks:
+      users:
+        ipv4_address: 10.10.10.10
+    restart: unless-stopped
+
+  client2:
+    build:
+      context: ./images/client
+    container_name: sae-client2
+    hostname: client2
+    dns:
+      - 10.10.20.10
+    networks:
+      users:
+        ipv4_address: 10.10.10.11
+    restart: unless-stopped
+
+  dns:
+    build:
+      context: ./images/dns
+    container_name: sae-dns
+    hostname: dns
+    networks:
+      servers:
+        ipv4_address: 10.10.20.10
+    volumes:
+      - ./configs/dns/dnsmasq.conf:/etc/dnsmasq.conf:ro
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./images/web
+    container_name: sae-web
+    hostname: web
+    networks:
+      servers:
+        ipv4_address: 10.10.20.20
+    restart: unless-stopped
+
+  ssh-server:
+    build:
+      context: ./images/ssh-server
+    container_name: sae-ssh
+    hostname: ssh-server
+    volumes:
+      - ./configs/ssh/admin_key.pub:/tmp/admin_key.pub:ro
+    networks:
+      servers:
+        ipv4_address: 10.10.20.30
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./images/admin
+    container_name: sae-admin
+    hostname: admin
+    dns:
+      - 10.10.20.10
+    volumes:
+      - ./configs/ssh/admin_key:/root/.ssh/id_ed25519:ro
+    networks:
+      admin:
+        ipv4_address: 10.10.30.10
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sae-prometheus
+    hostname: prometheus
+    volumes:
+      - ./configs/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      admin:
+        ipv4_address: 10.10.30.20
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sae-grafana
+    hostname: grafana
+    networks:
+      admin:
+        ipv4_address: 10.10.30.21
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./configs/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: sae-cadvisor
+    hostname: cadvisor
+    privileged: true
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    networks:
+      admin:
+        ipv4_address: 10.10.30.22
+    restart: unless-stopped
+
+networks:
+  users:
+    driver: macvlan
+    driver_opts:
+      parent: br-users
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+          gateway: 10.10.10.1
+
+  servers:
+    driver: macvlan
+    driver_opts:
+      parent: br-servers
+    ipam:
+      config:
+        - subnet: 10.10.20.0/24
+          gateway: 10.10.20.1
+
+  admin:
+    driver: macvlan
+    driver_opts:
+      parent: br-admin
+    ipam:
+      config:
+        - subnet: 10.10.30.0/24
+          gateway: 10.10.30.1
+
+volumes:
+  grafana-data:

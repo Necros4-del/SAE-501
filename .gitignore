@@ -1,0 +1,10 @@
+# Secrets / sauvegardes sensibles
+configs/ssh/admin_key
+configs/opnsense/config.xml
+configs/opnsense/config-backup-private.xml
+
+# VM / installateurs
+*.qcow2
+*.iso
+vm/opnsense-current.xml
+configs/ssh/admin_key.pub
