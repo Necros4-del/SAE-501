@@ -6,11 +6,13 @@ Le dépôt local initial avait quatre commits sur `main`, tous du même étudian
 
 ```bash
 python3 scripts/check-publication.py
-git status --short
-git log --all --format='%h %an <%ae> %s'
+git -c safe.directory="$PWD" status --short
+git -c safe.directory="$PWD" log --all --format='%h %an <%ae> %s'
 ```
 
 Le premier contrôle analyse les chemins sensibles et les motifs connus dans les fichiers suivis/non ignorés ainsi que les objets Git de toutes les références et des reflogs. Gitleaks **8.30.1** examine ensuite l'historique complet des références et une copie des seuls fichiers publiables. Ses sorties sont entièrement masquées ; les rapports privés sont sous `local/publication-audit/`. Les clés, `.env`, XML privés, sauvegardes, supports d'import et captures restent ignorés. Les variables locales ne doivent pas être montrées dans un rendu Compose complet.
+
+Le dossier partagé appartient à necros4 : `-c safe.directory="$PWD"` accorde la confiance Git à ce seul dossier pour la commande, sans modifier la configuration globale. Ce paramètre est facultatif dans un clone appartenant à votre propre compte.
 
 Gitleaks a été téléchargé dans `local/tools/gitleaks/` depuis [sa version officielle](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1), avec vérification SHA-256 de l'archive à partir du manifeste de cette version. Il n'a pas été installé globalement. Sur un autre poste, installer cette version dans PATH ou au même emplacement local. Le script refuse de valider la publication si l'outil manque.
 
@@ -24,9 +26,9 @@ Le modèle OPNsense public est limité aux interfaces et règles de laboratoire 
 2. Vérifier l'URL SSH dans ce projet et configurer le distant, sans jeton dans l'URL :
 
 ```bash
-git remote add origin git@VOTRE_GITLAB:VOTRE_GROUPE/sae501.git
-git push --dry-run origin main finalisation-sae501-20261214
-git push -u origin main finalisation-sae501-20261214
+git -c safe.directory="$PWD" remote add origin git@VOTRE_GITLAB:VOTRE_GROUPE/sae501.git
+git -c safe.directory="$PWD" push --dry-run origin main finalisation-sae501-20261214
+git -c safe.directory="$PWD" push -u origin main finalisation-sae501-20261214
 ```
 
 3. Créer une merge request de `finalisation-sae501-20261214` vers `main`, vérifier la CI puis fusionner après revue du binôme. Ne pas forcer l'envoi si le dépôt contient déjà des commits : examiner d'abord son historique. Les commandes ci-dessus ne sont pas exécutées automatiquement par les scripts.

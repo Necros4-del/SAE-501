@@ -28,7 +28,7 @@ cd /home/necros4/sae501
 docker compose ps --all
 virsh -c qemu:///system domstate opnsense
 virsh -c qemu:///system domiflist opnsense
-git log -5 --format='%h %an %s'
+git -c safe.directory="$PWD" log -5 --format='%h %an %s'
 ```
 
 Montrer neuf conteneurs et quatre cartes de la VM. Présenter les commits humains et l'assistance sans attribuer les commits Codex à un étudiant.
