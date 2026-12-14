@@ -11,6 +11,8 @@ case "${1:---help}" in
     ;;
   --create-new-host)
     [[ $EUID != 0 ]] || die 'lancer avec le compte du projet ; seuls les scripts hôte utiliseront sudo'
+    [[ -f ${OPNSENSE_ISO:-} ]] || die 'définir OPNSENSE_ISO avant toute installation'
+    [[ ${OPNSENSE_ISO_SHA256:-} =~ ^[0-9a-fA-F]{64}$ ]] || die 'définir la somme officielle OPNSENSE_ISO_SHA256 avant toute installation'
     # Refus précoce sur le serveur actuel, avant installation ou modification système.
     if command -v docker >/dev/null; then
       containers=$(docker ps -aq) || die 'état Docker illisible : contrôle préalable nécessaire'

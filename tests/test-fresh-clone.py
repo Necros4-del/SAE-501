@@ -43,7 +43,8 @@ for index in (1,2):
     run(['python3','tests/check-sources.py','--offline'],clone,log)
     run(['python3','tests/check-sources.py','--without-compose'],clone,log)
     run(['python3','-m','unittest','discover','-s','tests','-p','test_offline_*.py'],clone,log)
-    guard=subprocess.run(['./scripts/reconstruct.sh','--create-new-host'],cwd=clone,env=env,capture_output=True,text=True,timeout=10)
+    guard_env=env|{'OPNSENSE_ISO':str(clone/'README.md'),'OPNSENSE_ISO_SHA256':'0'*64}
+    guard=subprocess.run(['./scripts/reconstruct.sh','--create-new-host'],cwd=clone,env=guard_env,capture_output=True,text=True,timeout=10)
     assert guard.returncode!=0 and 'hôte avec des conteneurs' in guard.stderr,'Garde-fou hôte actif absent'
     identities.append(signatures)
 for key in ('.env','configs/ssh/admin_key','local/ssh-hostkeys/ssh_host_ed25519_key','local/opnsense/config.xml','local/opnsense/root-password.txt'):

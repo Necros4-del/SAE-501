@@ -31,6 +31,7 @@ else:
         print('Nouvelle identité hôte créée pour une installation neuve.')
 key=public.read_text().split()
 known=root/'configs/ssh/known_hosts'
+known.parent.mkdir(parents=True,exist_ok=True)
 expected='10.10.20.30 '+key[0]+' '+key[1]+'\n'
 if known.exists() and known.read_text()!=expected: raise SystemExit('known_hosts existant différent : aucun écrasement')
 if not known.exists(): known.write_text(expected); known.chmod(0o644)
