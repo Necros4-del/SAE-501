@@ -23,8 +23,11 @@ case "${1:---check}" in
         "$PROJECT_DIR/scripts/prepare-volumes.py"
         "${COMPOSE[@]}" config --quiet
         if [[ -n "$existing" ]]; then python3 "$PROJECT_DIR/scripts/snapshot-runtime.py"; fi
-        "${COMPOSE[@]}" build
-        "${COMPOSE[@]}" up -d --wait --wait-timeout 180
+        # Construire un rôle à la fois sur le serveur partagé.
+        for service in client1 client2 dns web ssh-server admin; do
+            "${COMPOSE[@]}" build "$service"
+        done
+        "${COMPOSE[@]}" up -d --timeout 30 --wait --wait-timeout 180
         "$PROJECT_DIR/tests/run-tests.py"
         ;;
     *) printf 'Usage : %s [--check | --prepare | --apply [--allow-recreate]]\n' "$0" >&2; exit 2 ;;

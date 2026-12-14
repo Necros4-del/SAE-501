@@ -1,16 +1,21 @@
-# Rapport des tests — 14 décembre 2026
+# Rapport des tests après application — 14 décembre 2026
 
-## Résultats fournis avant la reprise
+## Périmètre et sauvegardes
 
-Le binôme a indiqué avoir testé le démarrage des neuf conteneurs et d’OPNsense, les trois macvlan, la passerelle USERS, le DNS, HTTP par IP et par nom, la page SAE5.01, les refus SSH/Grafana depuis USERS, SSH depuis ADMIN, la redirection Grafana vers /login, sa base saine, Prometheus prêt, cAdvisor up=1 et les métriques CPU/RAM des neuf conteneurs. Ces résultats fournis ne sont pas accompagnés ici de captures inventées.
+Les opérations ont été autorisées uniquement pour les neuf conteneurs SAE501. OPNsense et les services de jeux n’ont pas été redémarrés. Les résultats avant application et ceux fournis par le binôme sont conservés dans [le rapport précédent](tests-avant-application.md).
 
-La configuration SSH effective fournie était : root interdit, clés autorisées, mot de passe et clavier interactif interdits. La clé privée administrateur était en mode 600 ; l’identité ED25519 du serveur avait été vérifiée. Ces observations sont conservées comme résultats du binôme.
+Une sauvegarde cohérente des vrais volumes a été créée dans `backups/20261214T132246319056375---data` : Grafana et Prometheus ont été arrêtés pendant la copie, puis redémarrés. Les sommes SHA-256, l’intégrité SQLite et le démarrage depuis des volumes restaurés ont été vérifiés. Deux points historiques Prometheus ont été retrouvés à l’identique.
 
-## Vérifications réellement exécutées pendant cette reprise
+Les copies restaurées validées sont conservées sous les noms suivants :
 
-Commande : `python3 tests/run-tests.py`. Rapport local : `tests/results/functional-20261214T130545Z.json`. Date UTC : `20261214T130545Z`.
+- `sae501-restore-preapply-20261214t132245z-validated-prometheus`
+- `sae501-restore-preapply-20261214t132245z-validated-grafana`
 
-Résultat final : **18/18 vérifications réussies**.
+Un retour arrière est préparé avec les images d’origine, les configurations publiques figées et soit les volumes d’origine, soit ces copies restaurées. Les systèmes de fichiers et journaux des neuf anciens conteneurs ont été exportés avant recréation. L’image SSH d’origine était absente du magasin Docker : son système de fichiers a été réimporté sous une étiquette de secours avant de remplacer le conteneur. Le retour arrière complet n’a pas été déclenché, puisqu’aucun incident ne l’a nécessité.
+
+## Tests fonctionnels après recréation
+
+Commande : `python3 tests/run-tests.py`. Rapport : `/home/necros4/sae501/tests/results/functional-20261214T141521Z.json`. Résultat : **20/20**.
 
 | Test | Résultat observé |
 |---|---|
@@ -21,10 +26,11 @@ Résultat final : **18/18 vérifications réussies**.
 | HTTP 10.10.20.20 | PASS |
 | HTTP web.sae.test | PASS |
 | SSH ADMIN par clé et identité vérifiée | PASS — code 0 |
+| clé hôte SSH protégée contre adminuser | PASS |
 | SSH mot de passe refusé | PASS — code 255 |
 | SSH root refusé | PASS — code 255 |
 | SSH USERS interdit | PASS — code 1, durée 3.1s ; preuve de filtrage réseau, sans attribution à une règle |
-| Grafana USERS interdit | PASS — code 1, durée 3.1s ; preuve de filtrage réseau, sans attribution à une règle |
+| Grafana USERS interdit | PASS — code 1, durée 3.2s ; preuve de filtrage réseau, sans attribution à une règle |
 | Grafana base saine | PASS |
 | Prometheus prêt | PASS |
 | cAdvisor collecté | PASS |
@@ -32,62 +38,73 @@ Résultat final : **18/18 vérifications réussies**.
 | container_cpu_usage_seconds_total | PASS |
 | container_memory_usage_bytes | PASS |
 | aucune série active hors SAE après filtrage | PASS — nombre 0 |
+| règles SAE chargées | PASS |
 
-Les premiers essais du protocole ont révélé un problème de fichier known_hosts utilisé par le script, corrigé en utilisant un fichier temporaire de confiance. La disparition des séries hors SAE dans une requête instantanée a aussi demandé la fin de la fenêtre de recherche Prometheus. Les rapports intermédiaires sont conservés localement ; aucune panne SSH du laboratoire n’a été déduite de l’erreur de l’outil de test.
+## Limites et protections réellement appliquées
 
-## Captures et erreur applicative
+Commande : `python3 tests/check-runtime-security.py`. Rapport : `/home/necros4/sae501/tests/results/runtime-security-20261214T141513Z.json`. Les neuf services passent. Les contrôles portent sur Docker et sur les valeurs des cgroups et processus dans le noyau. Aucun événement OOM kill n’a été observé.
 
-Commande réellement lancée : `python3 tests/capture-flows.py`. Rapport : `tests/results/captures-20261214T125158Z.json`. Les captures sont ciblées sur eth0 des conteneurs SAE, avec tcpdump sans mode promiscuité.
+| Service | RAM maximale (Mio) | CPU maximal | PID maximum |
+|---|---:|---:|---:|
+| admin | 256 | 0.5 | 128 |
+| cadvisor | 512 | 0.5 | 128 |
+| client1 | 128 | 0.25 | 128 |
+| client2 | 128 | 0.25 | 128 |
+| dns | 64 | 0.25 | 128 |
+| grafana | 768 | 0.75 | 256 |
+| prometheus | 512 | 0.5 | 128 |
+| ssh-server | 128 | 0.25 | 128 |
+| web | 128 | 0.25 | 128 |
 
-| Fichier réel | Paquets lus | Résultat | SHA-256 |
-|---|---:|---|---|
-| `pcaps/20261214T125158Z-dns-http.pcap` | 18 | PASS | `6a87f77bacc6fc2e25794f87833928ceead5e735e565a5c8adb7cef62432e89c` |
-| `pcaps/20261214T125158Z-ssh-interdit.pcap` | 3 | PASS | `70c4365d4d9438aca5b83aeae2b3c9a65b2757ff6416e082d67ea3311aca79c5` |
-| `pcaps/20261214T125158Z-ssh-admin.pcap` | 40 | PASS | `95c6a566138255cea270d7f62d21aa4a34308a2aa3d9a30eb07097c42d29d587` |
+Les neuf conteneurs sont non privilégiés, avec `no-new-privileges` actif et des capacités bornées aux exceptions déclarées. Sept ont une racine en lecture seule ; SSH et ADMIN gardent les écritures nécessaires à leur usage. La rotation des journaux est appliquée. Les PID et la RAM n’ont pas été saturés artificiellement sur le serveur partagé.
 
-La capture interdite contient des SYN sans SYN-ACK. Elle ne prouve pas à elle seule quelle règle OPNsense les a bloqués. La capture ADMIN accompagne une authentification SSH réussie avec identité vérifiée. Les clés privées ne sont pas affichées ni capturées en clair.
+## Persistance réelle
 
-Une requête vers un chemin Web aléatoire inexistant a renvoyé 404. Les lignes correspondantes ont été retrouvées dans `docker logs sae-web` et sont conservées dans le rapport JSON local.
+Commande : `python3 tests/check-persistence.py`. Dernier rapport : `/home/necros4/sae501/tests/results/persistence-20261214T141015Z.json`. Les neuf identifiants de conteneurs ont changé et les noms des deux volumes sont restés identiques.
 
-## Essais isolés des profils Docker
+Les deux requêtes historiques Prometheus à des dates antérieures à la sauvegarde donnent les mêmes résultats. Grafana conserve un utilisateur avec les mêmes informations d’authentification, une source de données et le tableau de bord `sae501-containers` à neuf panneaux. L’identité ED25519 du SSH est inchangée. Aucun mot de passe, sel ou clé privée n’est affiché dans le rapport.
 
-Les commandes `python3 tests/test-images.py --build` puis le nouvel essai ciblé SSH ont construit les cinq rôles personnalisés sous des tags candidats distincts. Un seul conteneur candidat de rôle était démarré à la fois, sans réseau exposé. DNS, HTTP, client, administrateur et SSH passent avec les capacités, no-new-privileges et limites prévus. La paire SSH utilisée par ces essais était temporaire.
+Grafana 13 utilise le stockage unifié. Le premier contrôle interrogeait la table historique `dashboard`, vide ; il a été corrigé pour lire les ressources `dashboard.grafana.app` dans `resource`. La restauration a été retestée avec le provisioning correspondant à la sauvegarde. Sans ces fichiers, Grafana peut supprimer les tableaux provisionnés de la copie de test. Les archives originales et les bases actives n’ont pas été supprimées. Voir la [documentation Grafana 13](https://grafana.com/docs/grafana/latest/upgrade-guide/upgrade-v13/upgrade-v13.0/).
 
-Le premier essai SSH candidat n’avait pas pu lire sa clé publique depuis l’hôte à cause des permissions de fixture ; le protocole a été corrigé puis a validé la connexion par clé, les refus root/mot de passe et `sshd -T`.
+Le contenu du tableau a été comparé avant/après recréation. La fenêtre CPU a ensuite été portée à cinq minutes : une minute pouvait donner des courbes absentes pour les conteneurs inactifs à cause de l’intervalle de collecte variable. Les neuf séries CPU sont présentes avec cette correction. Le contenu effectivement provisionné correspond aux sources actuelles.
 
-`python3 tests/test-monitoring-containers.py` a validé Grafana avec base temporaire saine et Prometheus avec ses douze règles chargées, sans utiliser les volumes actifs.
+## Conteneur réellement arrêté puis redémarré
 
-`python3 tests/test-cadvisor-isolated.py` a validé les neuf noms, le CPU et la RAM sans mode privilégié, sans montage de la racine hôte et sans stockage Docker monté. Le premier essai sans socket containerd ne collectait pas les conteneurs ; l’ajout de ce socket a été nécessaire et retesté. Le profil final ne collecte pas les métriques réseau.
+Commande : `python3 tests/test-stopped-container.py --allow-stop`. Rapport : `/home/necros4/sae501/tests/results/stopped-20261214T134629Z.json`.
 
-## Alertes : simulation distincte d’un arrêt réel
+- Seul `sae-client2` a été arrêté.
+- Son état calculé est passé à 0, puis l’alerte `SAEConteneurAbsent` s’est déclenchée.
+- Le script l’a redémarré ; son état est revenu à 1.
+- L’alerte a disparu et DNS/HTTP fonctionnent depuis ce client.
+- La séquence complète a duré moins de six minutes.
 
-`./tests/test-prometheus.sh` passe avec promtool : règles syntaxiquement valides et scénarios `healthy`, `web_missing`, `collector_down`. Il s’agit de séries de test injectées dans promtool, pas de l’arrêt d’un conteneur du laboratoire.
+Le contrôle complémentaire de retour à l’état normal est dans `/home/necros4/sae501/tests/results/recovery-20261214T135001Z.json`. La mémoire et les anciennes métriques peuvent encore apparaître pendant un moment après un arrêt ; le tableau utilise donc la fraîcheur de `container_last_seen`, et pas la seule présence du nom. Les scénarios promtool restent identifiés comme simulations distinctes.
 
-Les règles SAE ne sont pas encore chargées dans le Prometheus actif : son ancien montage ne comprend pas le répertoire des règles. `tests/test-stopped-container.py --allow-stop` est prêt mais n’a pas été exécuté, faute de validation d’une interruption.
+## Captures et journaux
 
-## Support OPNsense et sauvegardes
+Commande : `python3 tests/capture-flows.py`. Rapport : `/home/necros4/sae501/tests/results/captures-20261214T134429Z.json`. Les captures suivantes ont réellement été produites après durcissement.
 
-Le support partitionné a été créé depuis `tests/fixtures/opnsense-minimal.xml`, relu par mtools, vérifié en mode 600, puis régénéré sans modification. Un contenu différent a été refusé et l’image précédente de test est restée identique. Ce test prouve le format et l’idempotence, pas un import réellement effectué par OPNsense. L’ancien support runtime est resté intact.
+| Fichier | Paquets | SHA-256 |
+|---|---:|---|
+| `pcaps/20261214T134429Z-dns-http.pcap` | 18 | `e04243a1f27469a2c05e0368c7f392a45e4f7aa4b69c5c05a29bd1a5e668b509` |
+| `pcaps/20261214T134429Z-ssh-interdit.pcap` | 3 | `3e635fc65688bbc9cb59e43203a11a0bf3609663222154fe8600c9a29585f3f6` |
+| `pcaps/20261214T134429Z-ssh-admin.pcap` | 43 | `de7a99e40879fb546f3323625cc9dbd7a033bbe85b5d1020c12c7399a026083f` |
 
-La sauvegarde des sources sans secrets a été exécutée et le contenu de l’archive contrôlé. La restauration dans deux volumes neufs a été testée avec des fichiers factices : contenu et propriétaires sont conservés ; un second essai refuse les volumes déjà présents. Seuls ces volumes temporaires créés pour le test ont ensuite été nettoyés. Les vraies bases Grafana/Prometheus n’ont pas été arrêtées ni restaurées.
+DNS puis HTTP passent, le SSH USERS montre des SYN sans réponse et le SSH ADMIN accompagne une authentification réussie. La tentative HTTP vers un chemin inexistant renvoie 404 et ses lignes sont retrouvées dans les journaux Nginx. `tcpdump -Z root` permet ces captures avec `NET_RAW` sans ajouter de capacités de changement d’utilisateur.
 
-## Accès Grafana et contrôles sans interruption
+Ces captures et délais montrent les flux bloqués, mais ne permettent pas d’attribuer le blocage à une règle précise OPNsense. Le journal du pare-feu reste à consulter avec un accès autorisé.
 
-`python3 scripts/grafana-access.py start` a démarré le relais sur 100.125.77.27:3300. La page /login renvoie 200 depuis l’hôte, /api/health indique database=ok, et l’accès depuis USERS expire. Le service utilisateur est `enabled` et `active`. Son lancement après un vrai redémarrage serveur n’a pas été testé. Aucun test visuel depuis le navigateur distant n’est revendiqué.
+## Grafana et cAdvisor
 
-`docker compose config --quiet`, `./deploy.sh --check`, la syntaxe shell/Python, les exclusions Git et les invariants de configuration ont été contrôlés. Les unités systemd initiales passent `systemd-analyze verify`.
+Rapport : `/home/necros4/sae501/tests/results/tailscale-and-cadvisor-20261214T134434Z.json`. Le relais répond sur `http://100.125.77.27:3300/`, la page de connexion renvoie 200, la base est saine et l’API sans authentification renvoie 401. USERS ne peut pas joindre ce relais. Les neuf requêtes de panneaux sont valides et renvoient des données. Le rendu dans le navigateur distant n’a pas été observé ici.
 
-Une copie Git locale de la branche de finalisation a été créée sans partage d’objets (`git clone --no-hardlinks`), puis les paramètres locaux et permissions des configurations publiques ont été préparés dans cette copie. Le rendu Compose et les contrôles des sources y passent. Aucun conteneur n’a été lancé depuis cette copie : ce test ne prouve pas une reconstruction complète. `deploy.sh --prepare` a aussi été exécuté depuis `/tmp` ; les paramètres locaux existants sont restés identiques.
+cAdvisor collecte bien présence, CPU et RAM sans mode privilégié. Ses trois montages sont `/sys` et les sockets Docker/containerd en lecture seule. La nature Unix des sockets a été vérifiée. Le montage `ro` ne limite pas les méthodes d’API : leur accès conserve un risque d’administration de l’hôte. Aucun appel d’écriture dangereux n’a été tenté pour le démontrer.
 
-Les dates de démarrage des neuf conteneurs ont été comparées à l’inventaire initial et n’ont pas changé. Le seul rechargement actif est celui de la configuration Prometheus par HUP. Aucun redémarrage Docker global ni intervention sur les serveurs de jeux n’a été effectué.
+L’endpoint brut cAdvisor expose encore 2 noms hors SAE, sans les afficher dans les rapports. Les nouvelles séries stockées par Prometheus sont filtrées sur les neuf noms SAE ; les anciennes données restent jusqu’à expiration de la rétention. Les API natives ne sont pas relayées vers Tailscale.
 
-## Points non validés
+## Points restant non validés
 
-- Lecture et comparaison du XML privé OPNsense, politique de refus par défaut et règles automatiques.
-- Refus visible dans Live View OPNsense avec attribution à la règle.
-- Import et installation OPNsense puis reconstruction complète sur une autre machine.
-- Application des nouveaux profils aux neuf conteneurs actifs.
-- Détection et alerte sur un vrai conteneur arrêté, puis retour à l’état actif.
-- Persistance et restauration des vraies bases après recréation.
-- Lecture visuelle du tableau de bord depuis le navigateur distant.
-- Contribution Git réelle des deux étudiants.
+- XML privé OPNsense, politique globale de refus par défaut et attribution des blocages dans Live View.
+- Import/installateur OPNsense et reconstruction complète sur une autre machine.
+- Lecture visuelle depuis le navigateur distant et démonstration orale.
+- Participation Git effective des deux étudiants.

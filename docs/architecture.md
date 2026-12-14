@@ -44,3 +44,5 @@ L'hôte porte 10.10.30.254/24 sur `br-admin`. Cette adresse ne lève pas l'isola
 L'accès actif suit ce chemin : navigateur Tailscale → adresse Tailscale hôte:3300 → `socat` → `docker exec` dans `sae-admin` → `netcat` → Grafana. Le relais n'écoute pas sur 0.0.0.0 et accepte seulement les sources 100.64.0.0/10. Il limite les connexions simultanées à huit et conserve l'authentification Grafana. Aucun endpoint Prometheus ou cAdvisor n'est publié.
 
 Les anciens scripts d'interface `admin-host` ont été sécurisés et conservés comme solution alternative administrateur. Ils ne sont pas appliqués. La méthode active ne crée aucune interface ni route hôte supplémentaire et n'active pas le routage IP.
+
+Le profil actif conserve les adresses de ce tableau. Les contrôles après recréation vérifient les flux précédents, les neuf noms supervisés et les protections du noyau. Le tableau Grafana est effectivement provisionné dans le stockage unifié de Grafana 13, avec neuf panneaux. Le CPU est affiché en moyenne sur cinq minutes pour tenir compte de la collecte des conteneurs inactifs.

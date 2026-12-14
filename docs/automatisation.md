@@ -23,7 +23,7 @@ Le dépôt local possédait quatre commits sur `main`, tous de Connor Pinna, et 
 | `reload-prometheus.sh` | valide puis recharge Prometheus par HUP, sans redémarrage |
 | `grafana-access.py` | démarrage, état et arrêt du seul relais utilisateur Grafana |
 | `install-grafana-user-service.py` | active l'autostart de ce relais dans le gestionnaire systemd utilisateur |
-| `backup.sh`, `restore-data.py` | sauvegardes et restauration dans des volumes neufs ; voir le guide d'exploitation |
+| `backup.sh`, `restore-data.py` | sauvegardes et restauration dans des volumes neufs ; procédure vérifiée avec les vraies données |
 
 Les chemins des scripts sont calculés depuis leur emplacement, pas depuis le dossier courant. Les nouveaux fichiers sensibles utilisent un masque 077. `prepare-public-configs.py` règle uniquement la lisibilité des configurations publiques Prometheus/Grafana pour leurs utilisateurs non root ; il ne touche pas aux secrets. Une clé privée existante en mode 600 est conservée, même si seul son propriétaire peut la lire. L'authentification effective est contrôlée par le test SSH.
 
@@ -35,4 +35,4 @@ La création de la VM et l'attachement du support sont préparés. Le passage pa
 
 La configuration réelle `configs/opnsense/config.xml` est en mode 600 et reste illisible ici. Le script `audit-opnsense.py` est prêt pour en relever les interfaces et règles sans exporter les secrets, après autorisation de lecture ciblée. Le fichier privé n'a pas été lu par un autre chemin.
 
-Le déploiement Docker complet et le chargement des nouvelles règles Prometheus attendent la validation d'une recréation des seuls services SAE. Les essais isolés ne remplacent pas cette validation sur les trois réseaux réels.
+Le déploiement Docker complet a été exécuté après autorisation : sauvegardes cohérentes vérifiées, snapshots des neuf conteneurs, constructions séquentielles, recréation et tests sur les trois réseaux réels. Les douze règles Prometheus sont chargées. Le contrôle final valide aussi l’arrêt et le redémarrage de client2, ainsi que la persistance des vraies données. Les configurations de secours sont figées dans le dossier privé de cette intervention.

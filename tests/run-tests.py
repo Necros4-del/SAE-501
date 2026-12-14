@@ -33,7 +33,7 @@ try:
     for address in ['10.10.20.20','web.sae.test']:
         r=execute('sae-client1','curl','--silent','--show-error','--max-time','5','-o','/dev/null','-w','%{http_code}',f'http://{address}/')
         record('HTTP '+address,r.returncode==0 and r.stdout=='200')
-    pub=execute('sae-ssh','cat','/etc/ssh/ssh_host_ed25519_key.pub')
+    pub=execute('sae-ssh','sh','-c','cat /etc/ssh/hostkeys/ssh_host_ed25519_key.pub 2>/dev/null || cat /etc/ssh/ssh_host_ed25519_key.pub')
     if pub.returncode: raise RuntimeError('clé publique hôte indisponible')
     key=pub.stdout.split(); known='10.10.20.30 '+key[0]+' '+key[1]+'\n'
     ssh=['ssh','-F','/dev/null','-o','BatchMode=yes','-o','ConnectTimeout=3','-o','IdentitiesOnly=yes','-o','StrictHostKeyChecking=yes','-o','GlobalKnownHostsFile=/dev/null','-i','/root/.ssh/id_ed25519']
@@ -42,6 +42,8 @@ try:
         return execute('sae-admin','sh','-c',wrapper,'sae-ssh-test',*ssh[1:],*args,stdin=known)
     r=ssh_test('adminuser@10.10.20.30','true')
     record('SSH ADMIN par clé et identité vérifiée',r.returncode==0,'code '+str(r.returncode))
+    r=ssh_test('adminuser@10.10.20.30','test ! -r /etc/ssh/hostkeys/ssh_host_ed25519_key && test ! -w /etc/ssh/hostkeys')
+    record('clé hôte SSH protégée contre adminuser',r.returncode==0)
     r=ssh_test('-o','PreferredAuthentications=password','-o','PubkeyAuthentication=no','adminuser@10.10.20.30','true')
     record('SSH mot de passe refusé',r.returncode==255 and 'Permission denied (publickey)' in r.stderr,'code '+str(r.returncode))
     r=ssh_test('root@10.10.20.30','true')
@@ -58,7 +60,7 @@ try:
     values=query('container_last_seen{name!="",name!~"sae-(admin|cadvisor|client1|client2|dns|grafana|prometheus|ssh|web)"}')
     record('aucune série active hors SAE après filtrage',not values,'nombre '+str(len(values)))
     r=get('http://10.10.30.20:9090/api/v1/rules'); groups=json.loads(r.stdout).get('data',{}).get('groups',[]) if r.returncode==0 else []
-    print('INFO règles SAE chargées :',any(g.get('name')=='sae501' for g in groups),'(montage supplémentaire requis après recréation)')
+    record('règles SAE chargées', any(g.get('name')=='sae501' and len(g.get('rules',[]))==12 for g in groups))
 except (Exception,KeyboardInterrupt) as error:
     record('exécution du protocole',False,type(error).__name__)
 finally:

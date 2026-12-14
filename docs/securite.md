@@ -1,6 +1,6 @@
 # Sécurité : mesures et limites
 
-Les résultats sur le laboratoire actif et les tests de conteneurs candidats sont séparés. Les protections de `compose.yaml` ne sont pas encore appliquées aux neuf conteneurs existants.
+Les protections de `compose.yaml` sont appliquées aux neuf conteneurs et contrôlées dans Docker ainsi que dans les cgroups et processus du noyau. Les tests candidats antérieurs restent distingués des vérifications finales sur le laboratoire actif.
 
 | Mesure | Intérêt | Preuve obtenue | État |
 |---|---|---|---|
@@ -9,13 +9,13 @@ Les résultats sur le laboratoire actif et les tests de conteneurs candidats son
 | Grafana refusé depuis USERS | isoler la supervision | délai expiré vers .21:3000 et vers le relais Tailscale:3300 | actif |
 | SSH par clé uniquement | éviter l'authentification par mot de passe | clé acceptée ; tentative par mot de passe refusée avec code 255 | actif et candidat |
 | Connexion SSH root refusée | utiliser un compte d'administration identifié | refus publickey, code 255 | actif et candidat |
-| `no-new-privileges` et capacités réduites | limiter les privilèges des processus | démarrage et fonctions des images candidates testés avec ces paramètres | prêt, application active en attente |
-| Racines en lecture seule quand compatibles | limiter les écritures hors données et répertoires temporaires | DNS, Nginx, clients, Prometheus, Grafana et cAdvisor candidats testés | prêt, application active en attente |
-| CPU, RAM et PID limités | maîtriser la consommation sur le serveur partagé | limites utilisées pendant les essais isolés | prêt, application active en attente |
-| Images fixées par empreinte | éviter un changement implicite de `latest` | rendu Compose et cinq Dockerfiles contrôlés | sources vérifiées |
+| `no-new-privileges` et capacités réduites | limiter les privilèges des processus | démarrage et fonctions des services actifs testés avec ces paramètres | appliqué et vérifié |
+| Racines en lecture seule quand compatibles | limiter les écritures hors données et répertoires temporaires | DNS, Nginx, clients, Prometheus, Grafana et cAdvisor actifs testés | appliqué et vérifié |
+| CPU, RAM et PID limités | maîtriser la consommation sur le serveur partagé | valeurs Docker et cgroups vérifiées sur les neuf services | appliqué et vérifié |
+| Images fixées par empreinte | éviter un changement implicite de `latest` | rendu Compose et cinq Dockerfiles contrôlés | appliqué, sources vérifiées |
 | Secrets hors Git | préserver les clés et identifiants | exclusions vérifiées ; aucun marqueur de clé privée dans l'historique examiné | vérifié pour le périmètre examiné |
 
-## Limites de ressources préparées
+## Limites de ressources appliquées
 
 | Rôle | RAM maximale | CPU maximal |
 |---|---:|---:|
@@ -28,7 +28,7 @@ Les résultats sur le laboratoire actif et les tests de conteneurs candidats son
 | Grafana | 768 Mio | 0,75 |
 | cAdvisor | 512 Mio | 0,5 |
 
-La mesure initiale donnait environ 158 Mio pour Prometheus, 206 Mio pour Grafana et 283 Mio pour cAdvisor. Les limites gardent une marge de démarrage et de consultation. Ce sont des plafonds, pas des réservations de mémoire. Les essais isolés passent ; un test de charge prolongé reste à faire avant de les considérer comme dimensionnement définitif. Les PID sont plafonnés à 128, sauf Grafana à 256.
+La mesure initiale donnait environ 158 Mio pour Prometheus, 206 Mio pour Grafana et 283 Mio pour cAdvisor. Les limites gardent une marge de démarrage et de consultation. Ce sont des plafonds, pas des réservations de mémoire. Les essais isolés et les contrôles sur les services actifs passent ; un test de charge prolongé n’a pas été effectué. Aucun événement OOM kill n’a été observé lors de cette intervention. Les PID sont plafonnés à 128, sauf Grafana à 256.
 
 ## Capacités conservées
 
@@ -36,7 +36,7 @@ Les clients gardent `NET_RAW` pour ICMP et les captures de laboratoire. L'admini
 
 ## cAdvisor et serveur partagé
 
-Le profil candidat fonctionne sans `privileged`, `/rootfs`, `/var/lib/docker`, `/dev/disk` ni `/dev/kmsg`. Il monte seulement `/sys` et les sockets Docker et containerd. La présence, le CPU et la RAM des neuf conteneurs sont vérifiés. Les métriques réseau et disque ne sont pas promises dans ce profil.
+Le profil actif fonctionne sans `privileged`, `/rootfs`, `/var/lib/docker`, `/dev/disk` ni `/dev/kmsg`. Il monte seulement `/sys` et les sockets Docker et containerd. La présence, le CPU et la RAM des neuf conteneurs sont vérifiés. Les métriques réseau et disque ne sont pas collectées dans ce profil.
 
 Les sockets restent une exception de sécurité forte : leur montage en lecture seule ne limite pas les appels d'API à de simples lectures. Ce collecteur n'est pas isolé aux seuls conteneurs SAE. `--docker_only` ne constitue pas un filtre de projet Docker.
 
@@ -46,6 +46,10 @@ Prometheus filtre les nouvelles métriques cAdvisor sur les neuf noms exacts. Le
 
 Les clés administrateur sont générées localement. Le fichier privé existant reste en mode 600. La clé hôte ED25519 du serveur actif est conservée dans `local/ssh-hostkeys`, hors Git, pour éviter de changer l'identité lors de la mise à jour. `known_hosts` est établi depuis la clé publique récupérée directement dans le conteneur de confiance ; les tests emploient `StrictHostKeyChecking=yes`.
 
-La nouvelle image ne contient pas de clé hôte privée commune à tous les déploiements. Les options de mot de passe, clavier interactif et root sont définies explicitement dans `sshd_config`. Les transferts de ports, d'agent et X11 sont désactivés dans le profil candidat.
+La nouvelle image ne contient pas de clé hôte privée commune à tous les déploiements. Les options de mot de passe, clavier interactif et root sont définies explicitement dans `sshd_config`. Les transferts de ports, d'agent et X11 sont désactivés dans le profil actif.
 
 L’ancien support `runtime/opnsense-config.img` est en mode 644. Son contenu n’a pas été lu par un autre chemin pour accéder au XML protégé. Son propriétaire doit limiter sa lecture, car un support d’import peut contenir les secrets du pare-feu. Les nouveaux supports utilisent le mode 600 ; l’ancien fichier n’a pas été modifié.
+
+La clé privée hôte ED25519 et son répertoire sont maintenant détenus par root dans le serveur SSH, avec une clé en mode 600. Une connexion réelle en tant qu’adminuser vérifie l’absence de droit de lecture de cette clé et de remplacement dans ce répertoire. L’identité du serveur reste identique.
+
+Les sockets Docker et containerd restent une exception à risque élevé : sans filtre d’API vérifié, un collecteur compromis pourrait demander des opérations privilégiées aux démons et dépasser le périmètre SAE. Les capacités et no-new-privileges du processus ne bornent pas les pouvoirs du démon distant. Aucun test destructif de ce scénario n’a été lancé. Référence : [surface d’attaque du démon Docker](https://docs.docker.com/engine/security/).

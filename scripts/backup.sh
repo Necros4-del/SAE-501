@@ -47,7 +47,7 @@ PY
     image=prom/prometheus@sha256:5ce7540c3c00ef4ab0c9d2c995c6a5b9c421f44b4a115d97a2c7af3b1c21cbb0
     for index in 0 1; do
         role=prometheus; [[ $index == 0 ]] || role=grafana
-        docker run --rm --network none --memory 128m --cpus 0.25 --user 0:0 \
+        docker run --rm --network none --memory 128m --cpus 0.5 --user 0:0 \
             --cap-drop ALL --cap-add DAC_OVERRIDE --security-opt no-new-privileges:true --read-only \
             -v "${volume_names[$index]}:/source:ro" --entrypoint tar "$image" -czf - -C /source . \
             > "$destination/$role-data.tar.gz"

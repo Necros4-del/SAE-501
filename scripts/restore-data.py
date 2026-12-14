@@ -32,6 +32,6 @@ for role in ['prometheus','grafana']:
  name=args.prefix+'-'+role
  subprocess.run(['docker','volume','create','--label','sae501.restore=true',name],check=True,stdout=subprocess.DEVNULL)
  with (args.backup/(role+'-data.tar.gz')).open('rb') as stream:
-  subprocess.run(['docker','run','--rm','-i','--network','none','--memory','128m','--cpus','0.25','--user','0:0','--cap-drop','ALL','--cap-add','DAC_OVERRIDE','--cap-add','CHOWN','--cap-add','FOWNER','--security-opt','no-new-privileges:true','--read-only','-v',name+':/restore','--entrypoint','tar',image,'-xzf','-','-C','/restore'],stdin=stream,check=True)
+  subprocess.run(['docker','run','--rm','-i','--network','none','--memory','128m','--cpus','0.5','--user','0:0','--cap-drop','ALL','--cap-add','DAC_OVERRIDE','--cap-add','CHOWN','--cap-add','FOWNER','--security-opt','no-new-privileges:true','--read-only','-v',name+':/restore','--entrypoint','tar',image,'-xzf','-','-C','/restore'],stdin=stream,check=True)
  print('Volume restauré :',name)
 print('Vérifier ces volumes avant de modifier .env ; bascule uniquement après validation d’une interruption.')

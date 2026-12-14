@@ -3,6 +3,7 @@
 import argparse
 import datetime
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -73,6 +74,9 @@ with tempfile.TemporaryDirectory(prefix='sae501-keys-',dir=output) as temp:
             report.append({'service':service,'passed':False,'error':str(error)}); print('FAIL',service,str(error),flush=True)
         finally:
             if created:
+                if service=='ssh-server':
+                    # Ce répertoire appartient uniquement à la fixture temporaire.
+                    subprocess.run(['docker','exec',name,'chown','-R',f'{os.getuid()}:{os.getgid()}','/etc/ssh/hostkeys'],check=True)
                 log=subprocess.run(['docker','logs',name],capture_output=True,text=True)
                 (output/(service+'-runtime.log')).write_text(log.stdout+log.stderr)
                 subprocess.run(['docker','rm','-f',name],check=True,stdout=subprocess.DEVNULL)

@@ -17,7 +17,7 @@ def execute(container,*args,stdin=None):
 def capture(title,container,filter_text,action):
  path=output/(stamp+'-'+title+'.pcap')
  with path.open('xb') as stream:
-  process=subprocess.Popen(['docker','exec',container,'timeout','8','tcpdump','-p','-i','eth0','-U','-w','-',filter_text],stdout=stream,stderr=subprocess.PIPE)
+  process=subprocess.Popen(['docker','exec',container,'timeout','8','tcpdump','-Z','root','-p','-i','eth0','-U','-w','-',filter_text],stdout=stream,stderr=subprocess.PIPE)
   time.sleep(1)
   result=action()
   _,stderr=process.communicate(timeout=12)
@@ -30,7 +30,7 @@ def capture(title,container,filter_text,action):
  return passed
 capture('dns-http','sae-client1','(host 10.10.20.10 and port 53) or (host 10.10.20.20 and tcp port 80)',lambda:execute('sae-client1','sh','-c','dig +time=2 +tries=1 web.sae.test >/dev/null && curl -fsS --max-time 4 http://web.sae.test/ >/dev/null'))
 capture('ssh-interdit','sae-client1','host 10.10.20.30 and tcp port 22',lambda:execute('sae-client1','nc','-z','-w','3','10.10.20.30','22'))
-pub=execute('sae-ssh','cat','/etc/ssh/ssh_host_ed25519_key.pub').stdout.split()
+pub=execute('sae-ssh','sh','-c','cat /etc/ssh/hostkeys/ssh_host_ed25519_key.pub 2>/dev/null || cat /etc/ssh/ssh_host_ed25519_key.pub').stdout.split()
 known='10.10.20.30 '+pub[0]+' '+pub[1]+'\n'
 wrapper='known=$(mktemp); trap \'rm -f "$known"\' EXIT; cat >"$known"; ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile="$known" -o IdentitiesOnly=yes -i /root/.ssh/id_ed25519 adminuser@10.10.20.30 true'
 capture('ssh-admin','sae-admin','host 10.10.20.30 and tcp port 22',lambda:execute('sae-admin','sh','-c',wrapper,stdin=known))

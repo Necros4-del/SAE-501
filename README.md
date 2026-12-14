@@ -4,7 +4,7 @@ Le laboratoire de BUT3 R&T utilise OPNsense dans une VM KVM et neuf conteneurs D
 
 ## État de la reprise du 14 décembre 2026
 
-Les neuf conteneurs et OPNsense fonctionnent. Les sources ont été corrigées et les profils Docker ont été essayés dans des conteneurs temporaires, un rôle à la fois. La nouvelle configuration Compose n'a pas encore remplacé les conteneurs actifs : cette opération demande une validation, car elle interrompt brièvement le laboratoire.
+Les neuf conteneurs ont été recréés avec la configuration durcie après sauvegarde et vérification des vraies données. Les tests fonctionnels, les limites dans le noyau, la persistance et l’arrêt/redémarrage contrôlé de client2 passent. OPNsense reste actif et inchangé. Le rapport final détaille les preuves et les limites.
 
 Grafana est accessible sur **http://100.125.77.27:3300/** par un relais utilisateur réservé à Tailscale. La page de connexion et la santé de la base ont été vérifiées depuis l'hôte. Le test dans le navigateur distant reste à faire. La console DrashSERVER n'a pas été modifiée.
 

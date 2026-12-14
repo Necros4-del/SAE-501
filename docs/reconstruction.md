@@ -1,6 +1,6 @@
 # Reconstruction sur une autre machine
 
-Cette procédure n'a pas encore été exécutée de bout en bout. Ne pas l'essayer en lançant un second laboratoire complet sur drashserver : la mémoire disponible ne le permet pas confortablement. Prévoir un autre hôte KVM/libvirt amd64 ou un créneau validé.
+La partie Docker a été reconstruite et appliquée sur le laboratoire, avec des sauvegardes vérifiées. La reconstruction complète incluant une nouvelle installation/importation OPNsense n’a pas encore été exécutée de bout en bout. Ne pas l'essayer en lançant un second laboratoire complet sur drashserver : la mémoire disponible ne le permet pas confortablement. Prévoir un autre hôte KVM/libvirt amd64 ou un créneau validé.
 
 ## Sources et prérequis locaux
 

@@ -1,27 +1,42 @@
-# Suivi du cahier des charges
+# Suivi du cahier des charges après application
 
-État au 14 décembre 2026. « Préparé » ne signifie pas « appliqué ». Une exigence partielle reste à valider avant la soutenance.
+État au 14 décembre 2026. Les contrôles sur les conteneurs actifs sont distingués des simulations et des points restant ouverts.
 
-| Exigence | État vérifié | Reste à faire |
+| Exigence | État réellement vérifié | Reste à faire |
 |---|---|---|
-| Au moins cinq conteneurs et quatre rôles | validé : neuf conteneurs, clients, DNS, Web, SSH, administration, supervision | — |
-| Trois segments | validé : USERS, SERVERS, ADMIN et leurs bridges/macvlan | — |
-| Deux images personnalisées minimum | validé : cinq Dockerfiles, rôles reconstruits et testés isolément | intégration de leurs nouvelles versions sur le labo actif |
-| Docker Compose | validé : laboratoire existant et nouveau rendu contrôlé | appliquer la nouvelle configuration avec accord |
-| Volumes, variables, dépendances, redémarrage | présents dans les sources ; volumes réels identifiés et conservés | vérifier après recréation ; essai réel de persistance |
-| Routage et refus par défaut | passerelle et flux testés ; refus USERS observés | auditer règles actives, règles automatiques et refus par défaut OPNsense |
-| DNS, HTTP et SSH | validé par les tests fournis et les contrôles exécutés | — |
-| Communications autorisées/interdites | captures DNS/HTTP, SSH interdit et SSH ADMIN réellement produites | journal de refus OPNsense avec attribution à la règle |
-| Cinq mesures de sécurité justifiées et testées | mesures réseau/SSH actives et profils Docker candidats testés, détaillés dans securite.md | confirmer le durcissement sur les neuf conteneurs actifs |
-| Conteneurs actifs/arrêtés, ressources, erreurs, logs | neuf conteneurs et CPU/RAM observés ; erreur 404 retrouvée dans les logs ; scénarios d'absence simulés avec promtool | arrêt contrôlé réel, chargement des règles et vérification visuelle distante |
-| Infrastructure depuis Git | dépôt local et clone contrôlés ; sources et secrets séparés | configuration OPNsense assainie et reconstruction complète sur autre hôte |
-| Automatisation maximale | scripts corrigés et protections contre écrasement ; format de support testé | installation/import OPNsense de bout en bout ; étape installateur encore opérateur |
-| Participation des deux étudiants | historique initial : un seul auteur étudiant identifié | vraie contribution et commit du second membre ; aucun auteur fictif à utiliser |
-| Documentation technique | fournie dans docs/architecture.md et docs/automatisation.md | relire après toute modification appliquée |
-| Guide d'exploitation | fourni avec sauvegarde/restauration et retour arrière | valider la restauration des vraies données |
-| Rapport de tests | fourni avec distinction tests réels/simulation/non effectués | compléter les points restant ouverts |
-| Démonstration environ vingt minutes | déroulé préparé | répétition et démonstration effective |
+| Cinq conteneurs et quatre rôles minimum | validé : neuf conteneurs, clients, DNS, Web, SSH, administration et supervision | — |
+| Trois segments | validé : USERS, SERVERS et ADMIN ; plan IP conservé | — |
+| Deux images personnalisées minimum | validé : cinq Dockerfiles, images construites puis déployées | — |
+| Docker Compose | validé : déploiement exécuté, neuf conteneurs recréés | — |
+| Volumes, variables, dépendances, redémarrage | validé : configuration appliquée, volumes d’origine réutilisés, persistance réelle contrôlée | — |
+| Routage et refus par défaut | routage et flux testés ; SSH/Grafana USERS et relais refusés | règle globale de refus par défaut et règles automatiques OPNsense à vérifier |
+| DNS, HTTP et administration SSH | validé : résolution, page SAE5.01, clé autorisée depuis ADMIN, refus root et mot de passe | — |
+| Communications autorisées/interdites | validé : tests réseau et trois captures réelles après durcissement | attribuer les refus à une règle dans les logs OPNsense |
+| Cinq mesures de sécurité justifiées et testées | validé : capacités, no-new-privileges, racines RO, quotas, SSH et segmentation testés ; au moins cinq mesures distinctes | exception élevée des sockets cAdvisor documentée, sans garantie d’isolation absolue |
+| Conteneurs actifs/arrêtés, ressources, erreurs et journaux | validé : arrêt réel de client2, alerte, retour actif et résolution ; CPU/RAM des neuf ; 404 et logs vérifiés | rendu visuel du navigateur distant à contrôler avant soutenance |
+| Sauvegarde/restauration et persistance | validé : archives cohérentes, sommes, SQLite, restauration des vraies bases et historique Prometheus ; contenu du tableau conservé | retour arrière intégral non déclenché, absence d’incident |
+| Infrastructure depuis Git | dépôt local, branche de finalisation et copie Git contrôlée | configuration OPNsense assainie et reconstruction complète sur autre hôte |
+| Automatisation maximale | Docker appliqué par script ; clés et volumes conservés ; support partitionné testé | import/installateur OPNsense non validé, étape installateur encore opérateur |
+| Contribution des deux étudiants | un seul auteur étudiant identifié dans l’historique initial | vraie contribution et commit du second étudiant ; les commits Codex ne comptent pas |
+| Documentation technique | fournie et mise à jour après application | — |
+| Guide d’exploitation | fourni avec sauvegardes, restauration et secours réellement préparé | — |
+| Rapport de tests | résultats réels, simulations et limites séparés | compléter les preuves OPNsense après accès autorisé |
+| Démonstration vingt minutes | déroulé et preuves préparés | répétition et démonstration orale non effectuées |
 
-Un distant Git n'est pas obligatoire pour constater le dépôt local, mais il faudra choisir avec le binôme comment partager les sources. Aucun dépôt externe n'a été récupéré et aucune participation humaine n'a été fabriquée.
+Le dépôt n’a pas de distant configuré. La branche initiale `main` est conservée. Aucun dépôt externe sans rapport n’a été récupéré et aucune participation humaine n’a été fabriquée.
 
-Les sources de cette reprise sont enregistrées dans une branche locale de finalisation. Le commit d’assistance est attribué explicitement à Codex ; il ne constitue pas une contribution du second étudiant. L’historique étudiant initial est conservé.
+## Autorisations ciblées pour OPNsense
+
+Le projet est accessible, mais `configs/opnsense/config.xml` appartient à necros4 et reste en mode 600. Il faut seulement la lecture de ce fichier pour drash62, accordée par son propriétaire ou un administrateur dans un terminal habituel :
+
+```bash
+sudo setfacl -m u:drash62:r-- /home/necros4/sae501/configs/opnsense/config.xml
+```
+
+Aucun accès en écriture ni modification récursive de permissions n’est nécessaire. Le script `audit-opnsense.py` ne publie pas les identifiants, certificats ou clés. L’examen d’un XML local ne remplace pas la vérification des règles actives et de Live View.
+
+L’ancien support d’import `runtime/opnsense-config.img` appartient à root et est en mode 644. Son contenu n’a pas été lu pour accéder indirectement au XML protégé. Son propriétaire peut le protéger avec la commande ciblée suivante, sans modifier la VM active :
+
+```bash
+sudo chmod 600 /home/necros4/sae501/runtime/opnsense-config.img
+```
