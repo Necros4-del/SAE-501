@@ -16,6 +16,8 @@ python3 scripts/grafana-access.py status
 
 La configuration privée OPNsense est encore protégée contre la lecture par `drash62`. L'installation et l'import complets n'ont donc pas été validés depuis Git. Il ne faut pas présenter la reconstruction complète comme réussie.
 
+Les sources finalisées sont dans la branche locale `finalisation-sae501-20261214`. La branche `main` initiale est conservée. Le commit d’assistance Codex ne vaut pas contribution du second étudiant.
+
 ## Documents
 
 - [Architecture et matrice des flux](docs/architecture.md)

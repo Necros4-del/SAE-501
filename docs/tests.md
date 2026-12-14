@@ -77,6 +77,8 @@ La sauvegarde des sources sans secrets a été exécutée et le contenu de l’a
 
 `docker compose config --quiet`, `./deploy.sh --check`, la syntaxe shell/Python, les exclusions Git et les invariants de configuration ont été contrôlés. Les unités systemd initiales passent `systemd-analyze verify`.
 
+Une copie Git locale de la branche de finalisation a été créée sans partage d’objets (`git clone --no-hardlinks`), puis les paramètres locaux et permissions des configurations publiques ont été préparés dans cette copie. Le rendu Compose et les contrôles des sources y passent. Aucun conteneur n’a été lancé depuis cette copie : ce test ne prouve pas une reconstruction complète. `deploy.sh --prepare` a aussi été exécuté depuis `/tmp` ; les paramètres locaux existants sont restés identiques.
+
 Les dates de démarrage des neuf conteneurs ont été comparées à l’inventaire initial et n’ont pas changé. Le seul rechargement actif est celui de la configuration Prometheus par HUP. Aucun redémarrage Docker global ni intervention sur les serveurs de jeux n’a été effectué.
 
 ## Points non validés

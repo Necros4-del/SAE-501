@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname -- "$0")/lib.sh"
 mode=${1:---check}
 [[ $mode == --check || $mode == --apply ]] || die 'usage : install-deps.sh [--check|--apply]'
-packages=(qemu-kvm libvirt-daemon-system libvirt-clients virtinst dosfstools mtools iproute2 openssh-client curl jq tcpdump python3 python3-yaml libxml2-utils)
+packages=(qemu-kvm libvirt-daemon-system libvirt-clients virtinst dosfstools mtools socat iproute2 openssh-client curl jq tcpdump python3 python3-yaml libxml2-utils)
 missing=()
 for package in "${packages[@]}"; do
     if ! dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then missing+=("$package"); fi
@@ -23,5 +23,8 @@ if [[ $mode == --apply ]]; then
     fi
 fi
 printf 'Paquets manquants : %s\n' "${missing[*]:-aucun}"
-require_commands docker virsh virt-install qemu-img mkfs.vfat mcopy mmd mtype python3 xmllint
+for local_tool in mtools socat; do
+    if [[ -d "$PROJECT_DIR/local/tools/$local_tool/usr/bin" ]]; then export PATH="$PROJECT_DIR/local/tools/$local_tool/usr/bin:$PATH"; fi
+done
+require_commands docker virsh virt-install qemu-img mkfs.vfat mcopy mmd mtype socat python3 xmllint
 docker compose version

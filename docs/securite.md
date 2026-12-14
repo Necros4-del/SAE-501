@@ -47,3 +47,5 @@ Prometheus filtre les nouvelles métriques cAdvisor sur les neuf noms exacts. Le
 Les clés administrateur sont générées localement. Le fichier privé existant reste en mode 600. La clé hôte ED25519 du serveur actif est conservée dans `local/ssh-hostkeys`, hors Git, pour éviter de changer l'identité lors de la mise à jour. `known_hosts` est établi depuis la clé publique récupérée directement dans le conteneur de confiance ; les tests emploient `StrictHostKeyChecking=yes`.
 
 La nouvelle image ne contient pas de clé hôte privée commune à tous les déploiements. Les options de mot de passe, clavier interactif et root sont définies explicitement dans `sshd_config`. Les transferts de ports, d'agent et X11 sont désactivés dans le profil candidat.
+
+L’ancien support `runtime/opnsense-config.img` est en mode 644. Son contenu n’a pas été lu par un autre chemin pour accéder au XML protégé. Son propriétaire doit limiter sa lecture, car un support d’import peut contenir les secrets du pare-feu. Les nouveaux supports utilisent le mode 600 ; l’ancien fichier n’a pas été modifié.

@@ -4,7 +4,7 @@ Cette procédure n'a pas encore été exécutée de bout en bout. Ne pas l'essay
 
 ## Sources et prérequis locaux
 
-Aucun dépôt distant n'est configuré. Le dépôt GitLab `nicolas_lorang/sae501` est sans rapport avec ce projet. Une copie locale peut être clonée depuis le dépôt du binôme ; le chemin exact dépend de la machine de test.
+Les changements sont dans la branche `finalisation-sae501-20261214` ; choisir cette branche pour la copie de finalisation. Aucun dépôt distant n'est configuré. Le dépôt GitLab `nicolas_lorang/sae501` est sans rapport avec ce projet. Une copie locale peut être clonée depuis le dépôt du binôme ; le chemin exact dépend de la machine de test.
 
 ```bash
 git clone /chemin/vers/le/depot /chemin/vers/le/laboratoire

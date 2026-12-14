@@ -14,7 +14,7 @@
 | Communications autorisées/interdites | captures DNS/HTTP, SSH interdit et SSH ADMIN réellement produites | journal de refus OPNsense avec attribution à la règle |
 | Cinq mesures de sécurité justifiées et testées | mesures réseau/SSH actives et profils Docker candidats testés, détaillés dans securite.md | confirmer le durcissement sur les neuf conteneurs actifs |
 | Conteneurs actifs/arrêtés, ressources, erreurs, logs | neuf conteneurs et CPU/RAM observés ; erreur 404 retrouvée dans les logs ; scénarios d'absence simulés avec promtool | arrêt contrôlé réel, chargement des règles et vérification visuelle distante |
-| Infrastructure depuis Git | dépôt local présent ; sources et secrets séparés | configuration OPNsense assainie, clone et reconstruction complète sur autre hôte |
+| Infrastructure depuis Git | dépôt local et clone contrôlés ; sources et secrets séparés | configuration OPNsense assainie et reconstruction complète sur autre hôte |
 | Automatisation maximale | scripts corrigés et protections contre écrasement ; format de support testé | installation/import OPNsense de bout en bout ; étape installateur encore opérateur |
 | Participation des deux étudiants | historique initial : un seul auteur étudiant identifié | vraie contribution et commit du second membre ; aucun auteur fictif à utiliser |
 | Documentation technique | fournie dans docs/architecture.md et docs/automatisation.md | relire après toute modification appliquée |
