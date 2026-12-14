@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Conserver l'identité ED25519 du SSH actif, sans afficher de clé privée."""
+import argparse
 import os
 from pathlib import Path
 import subprocess
 root=Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--fresh',action='store_true',help='générer une nouvelle identité sans consulter le serveur actif')
+args=parser.parse_args()
 os.umask(0o077)
 target=root/'local/ssh-hostkeys'; target.mkdir(parents=True,exist_ok=True)
 private=target/'ssh_host_ed25519_key'; public=target/'ssh_host_ed25519_key.pub'
-exists=subprocess.run(['docker','inspect','--format','{{.State.Running}}','sae-ssh'],capture_output=True,text=True)
-if exists.returncode==0 and exists.stdout.strip()=='true':
+exists=None if args.fresh else subprocess.run(['docker','inspect','--format','{{.State.Running}}','sae-ssh'],capture_output=True,text=True)
+if exists is not None and exists.returncode==0 and exists.stdout.strip()=='true':
     running_path=subprocess.check_output(['docker','exec','sae-ssh','sh','-c','if [ -f /etc/ssh/hostkeys/ssh_host_ed25519_key.pub ]; then printf /etc/ssh/hostkeys/ssh_host_ed25519_key; else printf /etc/ssh/ssh_host_ed25519_key; fi'],text=True).strip()
     running_public=subprocess.check_output(['docker','exec','sae-ssh','cat',running_path+'.pub'],text=True)
     if public.exists() and public.read_text().split()[:2]!=running_public.split()[:2]:
@@ -21,6 +25,7 @@ if exists.returncode==0 and exists.stdout.strip()=='true':
         print('Identité ED25519 existante sauvegardée localement, sans affichage.')
     else: print('Identité hôte sauvegardée déjà présente, conservée.')
 else:
+    if private.exists()!=public.exists(): raise SystemExit('Paire de clés hôte incomplète : aucun écrasement')
     if not private.exists():
         subprocess.run(['ssh-keygen','-q','-t','ed25519','-N','','-f',str(private)],check=True)
         print('Nouvelle identité hôte créée pour une installation neuve.')

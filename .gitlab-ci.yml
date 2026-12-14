@@ -1,0 +1,19 @@
+image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+
+stages: [verify]
+variables:
+  GIT_DEPTH: '0'
+  GIT_STRATEGY: clone
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+sources:
+  stage: verify
+  before_script:
+    - apt-get update -qq
+    - apt-get install --no-install-recommends -y git openssh-client openssl
+    - pip install --no-cache-dir PyYAML==6.0.3
+  script:
+    - ./deploy.sh --prepare-fresh
+    - python3 tests/check-sources.py --without-compose
+    - python3 -m unittest discover -s tests -p 'test_offline_*.py'
+  # Contrôles de sources uniquement : aucun socket Docker, service ou déploiement.

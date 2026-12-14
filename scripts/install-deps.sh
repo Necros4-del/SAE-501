@@ -3,7 +3,7 @@ set -euo pipefail
 source "$(dirname -- "$0")/lib.sh"
 mode=${1:---check}
 [[ $mode == --check || $mode == --apply ]] || die 'usage : install-deps.sh [--check|--apply]'
-packages=(qemu-kvm libvirt-daemon-system libvirt-clients virtinst dosfstools mtools socat iproute2 openssh-client curl jq tcpdump python3 python3-yaml libxml2-utils)
+packages=(qemu-kvm libvirt-daemon-system libvirt-clients virtinst dosfstools mtools socat iproute2 openssh-client openssl git curl jq tcpdump python3 python3-yaml libxml2-utils)
 missing=()
 for package in "${packages[@]}"; do
     if ! dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then missing+=("$package"); fi

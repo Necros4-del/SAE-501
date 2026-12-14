@@ -3,10 +3,12 @@ set -euo pipefail
 source "$(dirname -- "$0")/scripts/lib.sh"
 case "${1:---check}" in
     --check) "$PROJECT_DIR/scripts/check-host.sh" ;;
-    --prepare)
+    --prepare|--prepare-fresh)
+        fresh=()
+        if [[ $1 == --prepare-fresh ]]; then fresh=(--fresh); fi
         python3 "$PROJECT_DIR/scripts/prepare-public-configs.py"
-        python3 "$PROJECT_DIR/scripts/prepare-local.py"
-        python3 "$PROJECT_DIR/scripts/prepare-ssh-hostkeys.py"
+        python3 "$PROJECT_DIR/scripts/prepare-local.py" "${fresh[@]}"
+        python3 "$PROJECT_DIR/scripts/prepare-ssh-hostkeys.py" "${fresh[@]}"
         "$PROJECT_DIR/scripts/generate-ssh-keys.sh"
         ;;
     --apply)
@@ -30,5 +32,5 @@ case "${1:---check}" in
         "${COMPOSE[@]}" up -d --timeout 30 --wait --wait-timeout 180
         "$PROJECT_DIR/tests/run-tests.py"
         ;;
-    *) printf 'Usage : %s [--check | --prepare | --apply [--allow-recreate]]\n' "$0" >&2; exit 2 ;;
+    *) printf 'Usage : %s [--check | --prepare | --prepare-fresh | --apply [--allow-recreate]]\n' "$0" >&2; exit 2 ;;
 esac
