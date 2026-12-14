@@ -1,0 +1,12 @@
+[Unit]
+Description=Accès hôte au seul Grafana SAE501
+After=sae501-network.service
+Requires=sae501-network.service
+
+[Service]
+Type=oneshot
+ExecStart=@PROJECT_DIR@/scripts/setup-admin-macvlan.sh --apply
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

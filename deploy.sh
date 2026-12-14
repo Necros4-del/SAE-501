@@ -1,41 +1,31 @@
-#!/bin/bash
-
-set -e
-
-cd "$(dirname "$0")"
-
-echo "======================================"
-echo " Déploiement SAE501"
-echo "======================================"
-
-echo
-echo "[1/4] Vérification des droits..."
-
-if [ "$EUID" -ne 0 ]; then
-    echo "ERREUR : lance ce script avec sudo."
-    echo "Exemple : sudo ./deploy.sh"
-    exit 1
-fi
-
-echo
-echo "[2/4] Configuration des bridges réseau..."
-
-./scripts/setup-network.sh
-
-echo
-echo "[3/4] Génération des clés SSH..."
-
-sudo -u "${SUDO_USER:-root}" ./scripts/generate-ssh-keys.sh
-
-echo
-echo "[4/4] Déploiement des conteneurs Docker..."
-
-docker compose build
-docker compose up -d
-
-echo
-echo "======================================"
-echo " Déploiement Docker terminé"
-echo "======================================"
-
-docker compose ps
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname -- "$0")/scripts/lib.sh"
+case "${1:---check}" in
+    --check) "$PROJECT_DIR/scripts/check-host.sh" ;;
+    --prepare)
+        python3 "$PROJECT_DIR/scripts/prepare-public-configs.py"
+        python3 "$PROJECT_DIR/scripts/prepare-local.py"
+        python3 "$PROJECT_DIR/scripts/prepare-ssh-hostkeys.py"
+        "$PROJECT_DIR/scripts/generate-ssh-keys.sh"
+        ;;
+    --apply)
+        require_commands docker virsh
+        existing=$(docker ps -aq --filter label=com.docker.compose.project=sae501)
+        if [[ -n "$existing" && ${2:-} != --allow-recreate ]]; then
+            die "laboratoire existant : --apply --allow-recreate peut recréer les seuls services SAE ; validation nécessaire"
+        fi
+        [[ -f "$PROJECT_DIR/.env" ]] || die "exécuter d'abord ./deploy.sh --prepare"
+        "$PROJECT_DIR/scripts/setup-network.sh" --check
+        "$PROJECT_DIR/scripts/setup-opnsense.sh" --check
+        "$PROJECT_DIR/scripts/generate-ssh-keys.sh"
+        python3 "$PROJECT_DIR/tests/check-sources.py"
+        "$PROJECT_DIR/scripts/prepare-volumes.py"
+        "${COMPOSE[@]}" config --quiet
+        if [[ -n "$existing" ]]; then python3 "$PROJECT_DIR/scripts/snapshot-runtime.py"; fi
+        "${COMPOSE[@]}" build
+        "${COMPOSE[@]}" up -d --wait --wait-timeout 180
+        "$PROJECT_DIR/tests/run-tests.py"
+        ;;
+    *) printf 'Usage : %s [--check | --prepare | --apply [--allow-recreate]]\n' "$0" >&2; exit 2 ;;
+esac

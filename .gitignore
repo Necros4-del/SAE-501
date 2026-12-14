@@ -11,3 +11,17 @@ configs/ssh/admin_key.pub
 
 # Fichiers générés pendant le déploiement
 runtime/
+
+# Paramètres locaux, preuves et sauvegardes
+.env
+.env.*
+!.env.example
+local/
+backups/
+pcaps/*
+!pcaps/.gitkeep
+tests/results/
+__pycache__/
+*.pyc
+configs/ssh/known_hosts
+configs/opnsense/*.private.xml

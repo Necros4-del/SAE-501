@@ -1,0 +1,57 @@
+groups:
+- name: sae501
+  rules:
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-admin
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-cadvisor
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-client1
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-client2
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-dns
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-grafana
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-prometheus
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-ssh
+  - record: sae:expected
+    expr: vector(1)
+    labels:
+      name: sae-web
+  - record: sae:container_running
+    expr: ((time() - max by (name) (container_last_seen{name=~"sae-(admin|cadvisor|client1|client2|dns|grafana|prometheus|ssh|web)"})
+      < 120) * 0 + 1) or on(name) (sae:expected * 0)
+  - alert: SAECollecteurIndisponible
+    expr: up{job="cadvisor"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: Collecte cAdvisor indisponible
+  - alert: SAEConteneurAbsent
+    expr: (sae:expected unless on(name) (time() - max by (name) (container_last_seen{name=~"sae-(admin|cadvisor|client1|client2|dns|grafana|prometheus|ssh|web)"})
+      < 120)) and on() (up{job="cadvisor"} == 1)
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: Conteneur SAE absent depuis plusieurs collectes

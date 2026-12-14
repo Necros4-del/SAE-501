@@ -1,145 +1,223 @@
+name: sae501
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  pids_limit: 128
+  mem_limit: 128m
+  cpus: 0.25
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: '3'}
+
 services:
   client1:
-    build:
-      context: ./images/client
+    <<: *common
+    build: {context: ./images/client}
     container_name: sae-client1
     hostname: client1
-    dns:
-      - 10.10.20.10
+    cap_add: [NET_RAW]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    dns: [10.10.20.10]
+    depends_on:
+      dns: {condition: service_healthy}
+      web: {condition: service_healthy}
     networks:
-      users:
-        ipv4_address: 10.10.10.10
-    restart: unless-stopped
+      users: {ipv4_address: 10.10.10.10}
 
   client2:
-    build:
-      context: ./images/client
+    <<: *common
+    build: {context: ./images/client}
     container_name: sae-client2
     hostname: client2
-    dns:
-      - 10.10.20.10
+    cap_add: [NET_RAW]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    dns: [10.10.20.10]
+    depends_on:
+      dns: {condition: service_healthy}
+      web: {condition: service_healthy}
     networks:
-      users:
-        ipv4_address: 10.10.10.11
-    restart: unless-stopped
+      users: {ipv4_address: 10.10.10.11}
 
   dns:
-    build:
-      context: ./images/dns
+    <<: *common
+    build: {context: ./images/dns}
     container_name: sae-dns
     hostname: dns
-    networks:
-      servers:
-        ipv4_address: 10.10.20.10
+    mem_limit: 64m
+    cap_add: [NET_BIND_SERVICE, SETGID, SETUID]
+    read_only: true
+    tmpfs: [/run:size=8m, "/tmp:size=8m,mode=1777"]
     volumes:
       - ./configs/dns/dnsmasq.conf:/etc/dnsmasq.conf:ro
-    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, 'dig +time=2 +tries=1 @127.0.0.1 web.sae.test A +short | grep -qx 10.10.20.20']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      servers: {ipv4_address: 10.10.20.10}
 
   web:
-    build:
-      context: ./images/web
+    <<: *common
+    build: {context: ./images/web}
     container_name: sae-web
     hostname: web
+    cap_add: [CHOWN, SETGID, SETUID, NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: [/var/cache/nginx:size=32m, /var/run:size=8m, "/tmp:size=16m,mode=1777"]
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1/]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
-      servers:
-        ipv4_address: 10.10.20.20
-    restart: unless-stopped
+      servers: {ipv4_address: 10.10.20.20}
 
   ssh-server:
-    build:
-      context: ./images/ssh-server
+    <<: *common
+    build: {context: ./images/ssh-server}
     container_name: sae-ssh
     hostname: ssh-server
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, SYS_CHROOT, NET_BIND_SERVICE, AUDIT_WRITE]
+    tmpfs: [/run:size=16m, "/tmp:size=16m,mode=1777"]
     volumes:
       - ./configs/ssh/admin_key.pub:/tmp/admin_key.pub:ro
+      - ./local/ssh-hostkeys:/etc/ssh/hostkeys
+    healthcheck:
+      test: [CMD-SHELL, 'ssh-keyscan -T 3 -t ed25519 127.0.0.1 2>/dev/null | grep -q ssh-ed25519']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
-      servers:
-        ipv4_address: 10.10.20.30
-    restart: unless-stopped
+      servers: {ipv4_address: 10.10.20.30}
 
   admin:
-    build:
-      context: ./images/admin
+    <<: *common
+    build: {context: ./images/admin}
     container_name: sae-admin
     hostname: admin
-    dns:
-      - 10.10.20.10
+    mem_limit: 256m
+    cpus: 0.5
+    cap_add: [NET_RAW, DAC_OVERRIDE]
+    dns: [10.10.20.10]
+    depends_on:
+      dns: {condition: service_healthy}
+      ssh-server: {condition: service_healthy}
     volumes:
       - ./configs/ssh/admin_key:/root/.ssh/id_ed25519:ro
+      - ./configs/ssh/known_hosts:/root/.ssh/known_hosts:ro
     networks:
-      admin:
-        ipv4_address: 10.10.30.10
-    restart: unless-stopped
+      admin: {ipv4_address: 10.10.30.10}
 
   prometheus:
-    image: prom/prometheus:latest
+    <<: *common
+    image: prom/prometheus@sha256:5ce7540c3c00ef4ab0c9d2c995c6a5b9c421f44b4a115d97a2c7af3b1c21cbb0
     container_name: sae-prometheus
     hostname: prometheus
+    mem_limit: 512m
+    cpus: 0.5
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
     volumes:
       - ./configs/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./configs/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      cadvisor: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:9090/-/ready]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     networks:
-      admin:
-        ipv4_address: 10.10.30.20
-    restart: unless-stopped
+      admin: {ipv4_address: 10.10.30.20}
 
   grafana:
-    image: grafana/grafana:latest
+    <<: *common
+    image: grafana/grafana@sha256:ac461fb352abc50da10a51c7d02462e9c05488f11f53f14b3ad79a8145f638a0
     container_name: sae-grafana
     hostname: grafana
-    networks:
-      admin:
-        ipv4_address: 10.10.30.21
+    mem_limit: 768m
+    cpus: 0.75
+    pids_limit: 256
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Exécuter ./deploy.sh --prepare}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_LOG_MODE: console
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3000/}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./configs/grafana/dashboards:/var/lib/grafana/dashboards:ro
-    restart: unless-stopped
+    depends_on:
+      prometheus: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:3000/api/health]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      admin: {ipv4_address: 10.10.30.21}
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
+    <<: *common
+    image: gcr.io/cadvisor/cadvisor@sha256:3de2bd5203120b866d74a9b283b2ffb8ec382fbf9dc321814700c6ea6f44ec57
     container_name: sae-cadvisor
     hostname: cadvisor
-    privileged: true
-    devices:
-      - /dev/kmsg:/dev/kmsg
+    mem_limit: 512m
+    cpus: 0.5
+    privileged: false
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    command:
+      - --logtostderr
+      - --docker_only=true
+      - --disable_root_cgroup_stats=true
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service
+      - --enable_metrics=cpu,memory
+      - --housekeeping_interval=15s
     volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
       - /sys:/sys:ro
-      - /var/lib/docker:/var/lib/docker:ro
-      - /dev/disk:/dev/disk:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
     networks:
-      admin:
-        ipv4_address: 10.10.30.22
-    restart: unless-stopped
+      admin: {ipv4_address: 10.10.30.22}
 
 networks:
   users:
     driver: macvlan
-    driver_opts:
-      parent: br-users
+    driver_opts: {parent: br-users}
     ipam:
-      config:
-        - subnet: 10.10.10.0/24
-          gateway: 10.10.10.1
-
+      config: [{subnet: 10.10.10.0/24, gateway: 10.10.10.1}]
   servers:
     driver: macvlan
-    driver_opts:
-      parent: br-servers
+    driver_opts: {parent: br-servers}
     ipam:
-      config:
-        - subnet: 10.10.20.0/24
-          gateway: 10.10.20.1
-
+      config: [{subnet: 10.10.20.0/24, gateway: 10.10.20.1}]
   admin:
     driver: macvlan
-    driver_opts:
-      parent: br-admin
+    driver_opts: {parent: br-admin}
     ipam:
-      config:
-        - subnet: 10.10.30.0/24
-          gateway: 10.10.30.1
+      config: [{subnet: 10.10.30.0/24, gateway: 10.10.30.1}]
 
 volumes:
   grafana-data:
+    external: true
+    name: ${GRAFANA_DATA_VOLUME:-sae501_grafana-data}
+  prometheus-data:
+    external: true
+    name: ${PROMETHEUS_DATA_VOLUME:-sae501_prometheus-data}

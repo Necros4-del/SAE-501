@@ -1,0 +1,15 @@
+[Unit]
+Description=Relais TCP Grafana SAE501
+Requires=sae501-grafana.socket
+After=sae501-admin-host.service
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 10.10.30.21:3000
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=64M
+CPUQuota=10%

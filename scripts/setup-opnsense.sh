@@ -1,123 +1,56 @@
-#!/bin/bash
-
-set -e
-
-VM_NAME="opnsense"
-
-VM_DIR="/var/lib/libvirt/images/opnsense"
-DISK_PATH="$VM_DIR/opnsense.qcow2"
-ISO_PATH="$VM_DIR/OPNsense-26.7-dvd-amd64.iso"
-
-RAM_MB="3072"
-VCPUS="2"
-DISK_SIZE="20G"
-
-echo "======================================"
-echo " Déploiement OPNsense - SAE501"
-echo "======================================"
-
-if [ "$EUID" -ne 0 ]; then
-    echo "ERREUR : lance ce script avec sudo."
-    exit 1
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname -- "$0")/lib.sh"
+require_commands virsh python3
+mode=${1:---check}
+[[ $mode == --check || $mode == --apply ]] || die 'usage : setup-opnsense.sh [--check|--apply]'
+vm_name=opnsense
+virsh_cmd=(virsh -c qemu:///system)
+if "${virsh_cmd[@]}" dominfo "$vm_name" >/dev/null 2>&1; then
+    printf 'VM existante conservée (aucune réinstallation ni changement de disques).\n'
+    [[ $(LC_ALL=C "${virsh_cmd[@]}" domstate "$vm_name") == running ]] || die "VM existante arrêtée ; aucun démarrage automatique"
+    "${virsh_cmd[@]}" domstate "$vm_name"
+    "${virsh_cmd[@]}" domiflist "$vm_name"
+    exit 0
 fi
-
-echo
-echo "[1/5] Vérification des prérequis..."
-
-for cmd in virsh qemu-img virt-install; do
-    if ! command -v "$cmd" >/dev/null 2>&1; then
-        echo "ERREUR : commande $cmd absente."
-        exit 1
-    fi
-done
-
-if [ ! -e /dev/kvm ]; then
-    echo "ERREUR : /dev/kvm absent."
-    exit 1
-fi
-
-echo "[OK] KVM/libvirt disponibles."
-
-echo
-echo "[2/5] Vérification des bridges..."
-
-for bridge in br-users br-servers br-admin; do
-    if ! ip link show "$bridge" >/dev/null 2>&1; then
-        echo "ERREUR : bridge $bridge absent."
-        exit 1
-    fi
-
-    echo "[OK] $bridge présent."
-done
-
-echo
-echo "[3/5] Vérification de la VM..."
-
-if virsh dominfo "$VM_NAME" >/dev/null 2>&1; then
-    echo "[OK] La VM $VM_NAME existe déjà."
-    echo "État : $(virsh domstate "$VM_NAME" | xargs)"
-
+[[ $mode == --apply ]] || die 'VM absente ; préparer les médias et utiliser --apply sur une machine de reconstruction'
+require_root
+require_commands qemu-img virt-install install
+"$PROJECT_DIR/scripts/setup-network.sh" --check
+[[ -e /dev/kvm ]] || die '/dev/kvm absent'
+"${virsh_cmd[@]}" net-info default >/dev/null || die 'réseau libvirt default absent ; aucun réseau général ne sera créé'
+iso=${OPNSENSE_ISO:-}
+config_disk=${OPNSENSE_CONFIG_DISK:-$PROJECT_DIR/local/opnsense-config.img}
+[[ -f "$iso" ]] || die 'définir OPNSENSE_ISO avec un ISO local dont la somme a été vérifiée'
+[[ -f "$config_disk" ]] || die 'créer le support avec create-opnsense-config-disk.sh'
+expected_hash=${OPNSENSE_ISO_SHA256:-}
+[[ $expected_hash =~ ^[0-9a-fA-F]{64}$ ]] || die 'OPNSENSE_ISO_SHA256 doit contenir la somme publiée et vérifiée de l’ISO'
+actual_hash=$(sha256sum "$iso")
+[[ ${actual_hash%% *} == "${expected_hash,,}" ]] || die 'somme ISO incorrecte'
+vm_dir=${OPNSENSE_VM_DIR:-/var/lib/libvirt/images/opnsense}
+disk="$vm_dir/opnsense.qcow2"
+[[ ! -e "$disk" && ! -e "$vm_dir/sae-config.img" ]] || die 'disque orphelin existant : vérification manuelle ; aucun écrasement'
+# Copier le support privé dans un répertoire lisible par le seul processus QEMU.
+getent passwd libvirt-qemu >/dev/null || die 'compte libvirt-qemu absent ; adapter la procédure à la distribution'
+install -d -o libvirt-qemu -g kvm -m 750 "$vm_dir"
+install -o libvirt-qemu -g kvm -m 640 "$config_disk" "$vm_dir/sae-config.img"
+if [[ -e "$vm_dir/installer.iso" ]]; then
+    existing_iso_hash=$(sha256sum "$vm_dir/installer.iso")
+    [[ ${existing_iso_hash%% *} == "${expected_hash,,}" ]] || die "ISO destination différent ; aucun écrasement"
 else
-    echo "[INFO] La VM $VM_NAME n'existe pas."
-    echo "[INFO] Création de la VM..."
-
-    mkdir -p "$VM_DIR"
-
-    if [ ! -f "$ISO_PATH" ]; then
-        echo "ERREUR : ISO OPNsense absent :"
-        echo "$ISO_PATH"
-        exit 1
-    fi
-
-    if [ ! -f "$DISK_PATH" ]; then
-        echo "[INFO] Création du disque $DISK_SIZE..."
-        qemu-img create -f qcow2 "$DISK_PATH" "$DISK_SIZE"
-        chown libvirt-qemu:kvm "$DISK_PATH"
-        chmod 660 "$DISK_PATH"
-    else
-        echo "[INFO] Disque existant détecté."
-    fi
-
-    virt-install \
-        --name "$VM_NAME" \
-        --memory "$RAM_MB" \
-        --vcpus "$VCPUS" \
-        --cpu host \
-        --disk path="$DISK_PATH",format=qcow2,bus=virtio \
-        --cdrom "$ISO_PATH" \
-        --network network=default,model=virtio,mac=52:54:00:ff:18:6d \
-        --network bridge=br-users,model=virtio,mac=52:54:00:58:aa:2d \
-        --network bridge=br-servers,model=virtio,mac=52:54:00:00:53:04 \
-        --network bridge=br-admin,model=virtio,mac=52:54:00:d4:b9:fc \
-        --graphics vnc,listen=127.0.0.1 \
-        --video virtio \
-        --noautoconsole
-
-    echo "[OK] VM OPNsense créée."
+    install -o libvirt-qemu -g kvm -m 640 "$iso" "$vm_dir/installer.iso"
 fi
-
-echo
-echo "[4/5] Configuration de l'autostart..."
-
-virsh autostart "$VM_NAME"
-
-echo "[OK] Autostart activé."
-
-echo
-echo "[5/5] Vérification finale..."
-
-echo
-virsh dominfo "$VM_NAME" | grep -E 'Name:|State:|CPU\(s\):|Max memory:|Autostart:'
-
-echo
-echo "Interfaces :"
-virsh domiflist "$VM_NAME"
-
-echo
-echo "Disques :"
-virsh domblklist "$VM_NAME"
-
-echo
-echo "======================================"
-echo " OPNsense prêt"
-echo "======================================"
+qemu-img create -f qcow2 "$disk" 20G
+chown libvirt-qemu:kvm "$disk"
+chmod 660 "$disk"
+virt-install --connect qemu:///system --name "$vm_name" --memory 3072 --vcpus 2 \
+    --cpu host --osinfo freebsd14.0 --disk "path=$disk,format=qcow2,bus=virtio" \
+    --cdrom "$vm_dir/installer.iso" --controller usb,model=qemu-xhci \
+    --disk "path=$vm_dir/sae-config.img,format=raw,bus=usb,readonly=on" \
+    --network network=default,model=virtio,mac=52:54:00:ff:18:6d \
+    --network bridge=br-users,model=virtio,mac=52:54:00:58:aa:2d \
+    --network bridge=br-servers,model=virtio,mac=52:54:00:00:53:04 \
+    --network bridge=br-admin,model=virtio,mac=52:54:00:d4:b9:fc \
+    --graphics vnc,listen=127.0.0.1 --video virtio --noautoconsole
+"${virsh_cmd[@]}" autostart "$vm_name"
+printf 'VM créée. Importer le support da0 dans le live puis terminer opnsense-installer. Voir docs/reconstruction.md.\n'

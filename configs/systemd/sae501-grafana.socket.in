@@ -1,0 +1,12 @@
+[Unit]
+Description=Accès Grafana SAE501 réservé à Tailscale
+After=tailscaled.service sae501-admin-host.service
+Requires=sae501-admin-host.service
+
+[Socket]
+ListenStream=@TAILSCALE_IP@:3300
+BindToDevice=tailscale0
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target

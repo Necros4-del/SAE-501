@@ -1,19 +1,15 @@
-FROM debian:13-slim
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
-RUN apt-get update && apt-get install -y \
-    openssh-server \
-    iproute2 \
-    iputils-ping \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN mkdir -p /run/sshd \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-server openssh-client iproute2 iputils-ping \
+    && rm -rf /var/lib/apt/lists/* \
     && useradd -m -s /bin/bash adminuser \
-    && mkdir -p /home/adminuser/.ssh \
-    && chown -R adminuser:adminuser /home/adminuser/.ssh \
+    && mkdir -p /run/sshd /home/adminuser/.ssh /etc/ssh/hostkeys \
     && chmod 700 /home/adminuser/.ssh \
-    && sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config \
-    && sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config
-
+    && chown adminuser:adminuser /home/adminuser/.ssh \
+    && rm -f /etc/ssh/ssh_host_*key*
+COPY sshd_config /etc/ssh/sshd_config
+COPY entrypoint.sh /usr/local/bin/sae-sshd
+RUN chmod 755 /usr/local/bin/sae-sshd
 EXPOSE 22
-
-CMD ["sh", "-c", "cp /tmp/admin_key.pub /home/adminuser/.ssh/authorized_keys && chown adminuser:adminuser /home/adminuser/.ssh/authorized_keys && chmod 600 /home/adminuser/.ssh/authorized_keys && exec /usr/sbin/sshd -D"]
+ENTRYPOINT ["/usr/local/bin/sae-sshd"]

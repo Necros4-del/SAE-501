@@ -1,0 +1,97 @@
+rule_files:
+- /validation/rules/sae.yml
+evaluation_interval: 15s
+tests:
+- name: healthy
+  interval: 15s
+  input_series:
+  - series: up{job="cadvisor",instance="10.10.30.22:8080"}
+    values: 1+0x40
+  - series: container_last_seen{name="sae-admin",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-cadvisor",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-client1",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-client2",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-dns",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-grafana",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-prometheus",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-ssh",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-web",job="cadvisor"}
+    values: 0+15x40
+  alert_rule_test:
+  - alertname: SAEConteneurAbsent
+    eval_time: 7m
+    exp_alerts: []
+- name: web_missing
+  interval: 15s
+  input_series:
+  - series: up{job="cadvisor",instance="10.10.30.22:8080"}
+    values: 1+0x40
+  - series: container_last_seen{name="sae-admin",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-cadvisor",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-client1",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-client2",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-dns",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-grafana",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-prometheus",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-ssh",job="cadvisor"}
+    values: 0+15x40
+  alert_rule_test:
+  - alertname: SAEConteneurAbsent
+    eval_time: 7m
+    exp_alerts:
+    - exp_labels:
+        name: sae-web
+        severity: warning
+      exp_annotations:
+        summary: Conteneur SAE absent depuis plusieurs collectes
+- name: collector_down
+  interval: 15s
+  input_series:
+  - series: up{job="cadvisor",instance="10.10.30.22:8080"}
+    values: 0+0x40
+  - series: container_last_seen{name="sae-admin",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-cadvisor",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-client1",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-client2",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-dns",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-grafana",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-prometheus",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-ssh",job="cadvisor"}
+    values: 0+15x40
+  - series: container_last_seen{name="sae-web",job="cadvisor"}
+    values: 0+15x40
+  alert_rule_test:
+  - alertname: SAEConteneurAbsent
+    eval_time: 7m
+    exp_alerts: []
+  - alertname: SAECollecteurIndisponible
+    eval_time: 7m
+    exp_alerts:
+    - exp_labels:
+        job: cadvisor
+        instance: 10.10.30.22:8080
+        severity: critical
+      exp_annotations:
+        summary: Collecte cAdvisor indisponible
