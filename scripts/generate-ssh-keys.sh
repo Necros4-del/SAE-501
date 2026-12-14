@@ -21,7 +21,7 @@ else
         chmod 644 "$public_key"
     fi
     if [[ -r "$private_key" ]]; then
-        [[ $(ssh-keygen -y -f "$private_key") == "$(awk '{print $1 " " $2}' "$public_key")" ]] || die "paire de clés incohérente"
+        [[ $(ssh-keygen -y -f "$private_key" | awk '{print $1 " " $2}') == "$(awk '{print $1 " " $2}' "$public_key")" ]] || die "paire de clés incohérente"
         printf 'Paire existante vérifiée et conservée.\n'
     else
         printf 'Clés existantes conservées ; clé privée protégée, cohérence à vérifier par son propriétaire.\n'
