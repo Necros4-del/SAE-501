@@ -14,7 +14,9 @@ python3 tests/run-tests.py
 python3 scripts/grafana-access.py status
 ```
 
-La configuration privée OPNsense est encore protégée contre la lecture par `drash62`. L'installation et l'import complets n'ont donc pas été validés depuis Git. Il ne faut pas présenter la reconstruction complète comme réussie.
+Le XML privé OPNsense est désormais lisible avec une ACL ciblée. Son audit relève neuf règles MVC, dont sept actives, sans autorisation générale active. Le fichier date du 5 novembre : les règles compilées et les journaux de la VM restent à vérifier dans une console authentifiée. L'installation complète sur un autre hôte n'est pas encore validée.
+
+La préparation depuis **deux vrais clones indépendants** a réussi : secrets distincts, clés neuves, volumes nommés standards, idempotence, chemins déplacés avec espaces et relecture exacte du XML sur FAT. Aucune VM ni aucun volume supplémentaire n'a été créé. Sur un nouveau clone, utiliser `./deploy.sh --prepare-fresh` ; sur le laboratoire actuel, conserver `--prepare`.
 
 Les sources finalisées sont dans la branche locale `finalisation-sae501-20261214`. La branche `main` initiale est conservée. Le commit d’assistance Codex ne vaut pas contribution du second étudiant.
 
@@ -28,6 +30,8 @@ Les sources finalisées sont dans la branche locale `finalisation-sae501-2026121
 - [Rapport des tests](docs/tests.md)
 - [Suivi du cahier des charges](docs/conformite.md)
 - [Démonstration de vingt minutes](docs/demonstration.md)
+- [Audit OPNsense et collecte des preuves](docs/opnsense.md)
+- [Préparation de la publication GitLab](docs/publication-gitlab.md)
 
 ## Préparation et application
 

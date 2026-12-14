@@ -17,6 +17,8 @@ Un retour arrière est préparé avec les images d’origine, les configurations
 
 Commande : `python3 tests/run-tests.py`. Rapport : `/home/necros4/sae501/tests/results/functional-20261214T141521Z.json`. Résultat : **20/20**.
 
+La vérification finale après les seuls changements de sources de reconstruction et de documentation passe aussi **20/20** : `tests/results/functional-20261214T145119Z.json`. Les neuf conteneurs sont restés opérationnels, sans recréation supplémentaire.
+
 | Test | Résultat observé |
 |---|---|
 | neuf conteneurs actifs | PASS |
@@ -102,9 +104,20 @@ cAdvisor collecte bien présence, CPU et RAM sans mode privilégié. Ses trois m
 
 L’endpoint brut cAdvisor expose encore 2 noms hors SAE, sans les afficher dans les rapports. Les nouvelles séries stockées par Prometheus sont filtrées sur les neuf noms SAE ; les anciennes données restent jusqu’à expiration de la rétention. Les API natives ne sont pas relayées vers Tailscale.
 
+## Dernière vérification des sources et des risques résiduels
+
+- Lecture autorisée du XML privé : neuf règles MVC, sept actives, deux autorisations générales désactivées, aucun `pass any` général actif ; interfaces conformes. Le XML date du 5 novembre et ne suffit pas à valider PF actif. Relevé privé : `local/opnsense-audit-mvc.json`.
+- Deux clones réellement indépendants préparés et déplacés avec espaces : nouveaux secrets distincts, clés vérifiées, répétition idempotente, volumes standards sans récupération des anciens noms, rendu Compose et relecture FAT réussis. Rapport : `tests/results/fresh-clone-20261214T144522Z.json`. Aucun volume ni VM ni service des clones n'a été créé. Les échecs initiaux ont révélé deux défauts SSH, corrigés avant le passage réussi.
+- Trois tests hors infrastructure passent : booléens MVC, génération/validité cryptographique des nouveaux identifiants et conservation sans écrasement, absence de secrets importés dans le modèle public. Commande : `python3 -m unittest discover -s tests -p 'test_offline_*.py'`.
+- Essai cAdvisor sans sockets : présence, CPU et RAM des neuf cgroups disponibles, aucun autre identifiant Docker dans ces échantillons. Rapport privé : `local/cadvisor-socketless.json`, à 14:43:15 UTC. Le rapprochement des noms est fait côté test ; cette variante n'est pas déployée et nécessite une maintenance des identifiants lors des recréations. Le collecteur temporaire a été nettoyé, sans interruption des neuf conteneurs.
+- Gitleaks 8.30.1 : zéro détection dans l'historique de toutes les références et les sources publiables. L'audit local des objets et chemins ne détecte pas de secret connu. Rapports privés : `local/publication-audit/`. Aucun historique réécrit, aucun push effectué.
+- La syntaxe CI et les commandes de contrôle ont été vérifiées localement. Le runner GitLab distant n'a pas été exécuté.
+- Deux nouvelles sondes ciblées à 14:48 UTC donnent un timeout de 3,2 secondes vers SSH et Grafana depuis USERS. Elles sont consignées dans `tests/results/opnsense-probes-20261214T144838Z.json` ; l'attribution à une règle reste fausse dans ce rapport, faute de journaux PF authentifiés.
+- Les identifiants, dates de démarrage, états et compteurs de redémarrage des deux conteneurs hors SAE sont identiques au relevé antérieur à l'application. Aucun collecteur temporaire de cet essai ne reste présent. Relevé privé : `local/non-sae-final-publication-check.json`.
+
 ## Points restant non validés
 
-- XML privé OPNsense, politique globale de refus par défaut et attribution des blocages dans Live View.
+- Politique PF active, exceptions automatiques et attribution des blocages dans les journaux OPNsense ; l'audit du XML local est terminé.
 - Import/installateur OPNsense et reconstruction complète sur une autre machine.
 - Lecture visuelle depuis le navigateur distant et démonstration orale.
 - Participation Git effective des deux étudiants.

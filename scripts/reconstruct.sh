@@ -22,6 +22,8 @@ case "${1:---help}" in
       domains=$(virsh -c qemu:///system list --all --name) || die 'état libvirt illisible : contrôle préalable nécessaire'
       [[ -z "$domains" ]] || die 'hôte avec des VM : reconstruction refusée'
     fi
+    actual_hash=$(sha256sum "$OPNSENSE_ISO")
+    [[ ${actual_hash%% *} == "${OPNSENSE_ISO_SHA256,,}" ]] || die 'somme ISO incorrecte ; aucune modification système'
     sudo "$PROJECT_DIR/scripts/install-deps.sh" --apply
     "$0" --prepare
     sudo "$PROJECT_DIR/scripts/install-host-services.sh" --apply

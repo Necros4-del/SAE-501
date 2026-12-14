@@ -19,6 +19,7 @@ require_commands qemu-img virt-install install
 "$PROJECT_DIR/scripts/setup-network.sh" --check
 [[ -e /dev/kvm ]] || die '/dev/kvm absent'
 "${virsh_cmd[@]}" net-info default >/dev/null || die 'réseau libvirt default absent ; aucun réseau général ne sera créé'
+LC_ALL=C "${virsh_cmd[@]}" net-info default | awk '$1=="Active:" && $2=="yes" {active=1} END {exit !active}' || die 'réseau libvirt default inactif ; activation à valider sur le nouvel hôte'
 iso=${OPNSENSE_ISO:-}
 config_disk=${OPNSENSE_CONFIG_DISK:-$PROJECT_DIR/local/opnsense-config.img}
 [[ -f "$iso" ]] || die 'définir OPNSENSE_ISO avec un ISO local dont la somme a été vérifiée'

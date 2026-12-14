@@ -13,7 +13,7 @@ Les protections de `compose.yaml` sont appliquées aux neuf conteneurs et contr�
 | Racines en lecture seule quand compatibles | limiter les écritures hors données et répertoires temporaires | DNS, Nginx, clients, Prometheus, Grafana et cAdvisor actifs testés | appliqué et vérifié |
 | CPU, RAM et PID limités | maîtriser la consommation sur le serveur partagé | valeurs Docker et cgroups vérifiées sur les neuf services | appliqué et vérifié |
 | Images fixées par empreinte | éviter un changement implicite de `latest` | rendu Compose et cinq Dockerfiles contrôlés | appliqué, sources vérifiées |
-| Secrets hors Git | préserver les clés et identifiants | exclusions vérifiées ; aucun marqueur de clé privée dans l'historique examiné | vérifié pour le périmètre examiné |
+| Secrets hors Git | préserver les clés et identifiants | exclusions, audit des objets Git et Gitleaks historique/sources : zéro détection | vérifié pour le périmètre examiné |
 
 ## Limites de ressources appliquées
 
@@ -40,7 +40,11 @@ Le profil actif fonctionne sans `privileged`, `/rootfs`, `/var/lib/docker`, `/de
 
 Les sockets restent une exception de sécurité forte : leur montage en lecture seule ne limite pas les appels d'API à de simples lectures. Ce collecteur n'est pas isolé aux seuls conteneurs SAE. `--docker_only` ne constitue pas un filtre de projet Docker.
 
-Prometheus filtre les nouvelles métriques cAdvisor sur les neuf noms exacts. Le tableau de bord utilise le même périmètre. Les anciennes séries hors SAE restent dans l'historique jusqu'à expiration de la rétention ; aucune donnée n'a été supprimée. L'API brute cAdvisor peut encore exposer des informations hors SAE aux utilisateurs du segment ADMIN : elle n'est pas relayée vers Tailscale. Une séparation plus forte du collecteur nécessiterait une étude supplémentaire.
+Prometheus filtre les nouvelles métriques cAdvisor sur les neuf noms exacts. Le tableau de bord utilise le même périmètre. Les anciennes séries hors SAE restent dans l'historique jusqu'à expiration de la rétention ; aucune donnée n'a été supprimée. L'API brute cAdvisor peut encore exposer des informations hors SAE aux utilisateurs du segment ADMIN : elle n'est pas relayée vers Tailscale.
+
+Une réduction supplémentaire a été réellement testée avec `python3 tests/test-cadvisor-isolated.py --socketless` : un seul collecteur temporaire, réseau `none`, sans les deux sockets, sans `/proc` hôte, avec `/sys:ro` et neuf préfixes cgroups v2 exacts. Présence, CPU et RAM des neuf conteneurs sont disponibles ; aucun autre identifiant Docker n'est présent dans ces échantillons. Le collecteur temporaire a été supprimé par son propre test. Le profil de production n'a pas été modifié.
+
+Cette option supprime l'accès direct aux deux API de démons. Elle ne conserve cependant pas les noms et labels Docker : le test fait le rapprochement avec les identifiants courants côté hôte. Ces identifiants et les préfixes changent à la recréation d'un conteneur. L'adopter demanderait de générer puis recharger une correspondance Prometheus à chaque recréation, et de retester alertes et tableau de bord. Pour cette finalisation, nous conservons la collecte fonctionnelle et documentons ce compromis plutôt que d'ajouter cette maintenance. Un simple proxy « lecture seule » du socket Docker ne résoudrait pas à lui seul l'accès containerd et la visibilité sur les autres conteneurs.
 
 ## SSH et identité du serveur
 
@@ -48,7 +52,7 @@ Les clés administrateur sont générées localement. Le fichier privé existant
 
 La nouvelle image ne contient pas de clé hôte privée commune à tous les déploiements. Les options de mot de passe, clavier interactif et root sont définies explicitement dans `sshd_config`. Les transferts de ports, d'agent et X11 sont désactivés dans le profil actif.
 
-L’ancien support `runtime/opnsense-config.img` est en mode 644. Son contenu n’a pas été lu par un autre chemin pour accéder au XML protégé. Son propriétaire doit limiter sa lecture, car un support d’import peut contenir les secrets du pare-feu. Les nouveaux supports utilisent le mode 600 ; l’ancien fichier n’a pas été modifié.
+L’ancien support `runtime/opnsense-config.img`, initialement en mode 644, est désormais vérifié en mode 600 avec root comme propriétaire. Son contenu n’a pas été lu par un autre chemin pour accéder au XML protégé. Les nouveaux supports utilisent aussi le mode 600.
 
 La clé privée hôte ED25519 et son répertoire sont maintenant détenus par root dans le serveur SSH, avec une clé en mode 600. Une connexion réelle en tant qu’adminuser vérifie l’absence de droit de lecture de cette clé et de remplacement dans ce répertoire. L’identité du serveur reste identique.
 

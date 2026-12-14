@@ -17,7 +17,7 @@ Le relevé libvirt confirme les MAC suivantes, dans cet ordre :
 | SERVERS / vtnet2 attendu | br-servers | 52:54:00:00:53:04 |
 | ADMIN / vtnet3 attendu | br-admin | 52:54:00:d4:b9:fc |
 
-L'ordre `vtnet` doit encore être comparé au XML privé OPNsense. La VM active utilise deux vCPU, 3 Gio de RAM et le disque `/var/lib/libvirt/images/opnsense/opnsense.qcow2`. Elle est persistante et son autostart est activé.
+L'ordre `vtnet` est confirmé par le XML privé et par l'écran de console de la VM : `lan` correspond à ADMIN, `opt1` à USERS et `opt2` à SERVERS. La VM active utilise deux vCPU, 3 Gio de RAM et le disque `/var/lib/libvirt/images/opnsense/opnsense.qcow2`. Elle est persistante et son autostart est activé.
 
 ## Services et communications
 
