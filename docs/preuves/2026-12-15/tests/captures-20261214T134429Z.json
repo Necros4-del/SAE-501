@@ -1,0 +1,34 @@
+{
+  "observed_at": "20261214T134429Z",
+  "results": [
+    {
+      "capture": "pcaps/20261214T134429Z-dns-http.pcap",
+      "passed": true,
+      "packets": 18,
+      "action_exit": 0,
+      "tcpdump_exit": 124
+    },
+    {
+      "capture": "pcaps/20261214T134429Z-ssh-interdit.pcap",
+      "passed": true,
+      "packets": 3,
+      "action_exit": 1,
+      "tcpdump_exit": 124
+    },
+    {
+      "capture": "pcaps/20261214T134429Z-ssh-admin.pcap",
+      "passed": true,
+      "packets": 43,
+      "action_exit": 0,
+      "tcpdump_exit": 124
+    },
+    {
+      "test": "erreur HTTP visible dans logs",
+      "passed": true,
+      "observed_lines": [
+        "10.10.10.10 - - [14/Dec/2026:13:44:54 +0000] \"GET /sae-test-404-4162794b1ecf HTTP/1.1\" 404 154 \"-\" \"curl/8.14.1\" \"-\"",
+        "2026/12/14 13:44:54 [error] 21#21: *22 open() \"/usr/share/nginx/html/sae-test-404-4162794b1ecf\" failed (2: No such file or directory), client: 10.10.10.10, server: localhost, request: \"GET /sae-test-404-4162794b1ecf HTTP/1.1\", host: \"10.10.20.20\""
+      ]
+    }
+  ]
+}

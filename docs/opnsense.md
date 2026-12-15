@@ -28,7 +28,24 @@ OPNsense ajoute des règles automatiques, dont le refus par défaut et la protec
 
 Cette étape reste à effectuer par une personne disposant des identifiants OPNsense. Il n'est pas nécessaire d'activer SSH, de réinitialiser un mot de passe ou de modifier une règle.
 
-1. Se connecter dans la console graphique de la VM puis ouvrir le shell (option 8 du menu si présent).
+### Ouvrir la bonne console depuis DrashSERVER
+
+Dans **Drash Console**, le menu réellement disponible est **Terminal**, réservé à un compte administrateur de cette console. L'accès direct est le fragment `#terminal` de son URL habituelle. Il n'existe pas de page VM/VNC intégrée dans la version examinée ; aucune entrée de menu ne doit être inventée.
+
+Depuis ce terminal, les lectures suivantes identifient la VM et sa console :
+
+```bash
+virsh -c qemu:///system domstate opnsense
+virsh -c qemu:///system vncdisplay opnsense
+```
+
+Le résultat VNC réellement relevé est `127.0.0.1:0`, soit le port 5900 local au serveur. La console graphique est celle de cette VM et demande `login:`. **Drash doit l'ouvrir avec son outil privé KVM/libvirt/VNC déjà autorisé**, puis le binôme s'authentifie dans OPNsense et ouvre le shell, option 8 du menu si présent. Le navigateur seul de Drash Console ne peut pas ouvrir directement un socket VNC local. Aucun port VNC n'a été publié et aucun service de console n'a été ajouté.
+
+L'autre commande est `virsh -c qemu:///system console opnsense --safe`, mais la liaison série de cette VM ne fournit actuellement aucune sortie exploitable. Si elle reste vide, quitter avec **Ctrl + ]** ; cette combinaison détache la console sans arrêter la VM. Ne pas forcer une session occupée ni changer la configuration série pour cette collecte.
+
+### Lectures après authentification OPNsense
+
+1. Une fois le shell ouvert dans la console graphique :
 2. Exécuter ces lectures et conserver leurs sorties privées :
 
 ```sh
@@ -46,7 +63,16 @@ pfctl -a '*' -sr
 python3 tests/probe-opnsense.py
 ```
 
-5. Exporter les deux lignes correspondant à SSH vers `10.10.20.30:22` et Grafana vers `10.10.30.21:3000`. Relever heure/fuseau, interface, action, adresses, ports et identifiant de règle. Comparer à l'info de règle et au relevé PF réalisé au même moment. Conserver les preuves dans `local/opnsense-evidence/`, hors Git, puis renseigner le rapport.
+5. Exporter les deux lignes correspondant à SSH vers `10.10.20.30:22` et Grafana vers `10.10.30.21:3000`. Relever heure/fuseau, interface, action, adresses, ports et identifiant de règle. Comparer à l'info de règle et au relevé PF réalisé au même moment. Conserver les preuves dans le sous-dossier `opnsense/` du dossier privé de clôture, puis renseigner le rapport.
+
+Si Live View n'est pas accessible depuis le navigateur, les lectures suivantes dans le shell OPNsense fournissent la capture journalisée et les lignes du journal. Lancer les sondes du projet pendant la capture ; l'interrompre avec Ctrl+C après trente secondes au maximum si six lignes n'arrivent pas.
+
+```sh
+tcpdump -n -e -tttt -c 6 -i pflog0 'src host 10.10.10.10 and tcp and ((dst host 10.10.20.30 and dst port 22) or (dst host 10.10.30.21 and dst port 3000))'
+grep -hF '10.10.10.10' /var/log/filter/latest.log | tail -n 30
+```
+
+Ces commandes lisent PF, pflog et les journaux. Elles ne rechargent aucune règle et ne vident aucun état. Si le fichier `latest.log` n'existe pas, relever les fichiers présents avec `ls -l /var/log/filter/` puis lire le journal courant indiqué. Conserver les sorties et captures authentiques ; un log absent reste un résultat non validé, pas une preuve de refus par défaut.
 
 Si le script est transféré dans la VM par un moyen déjà autorisé, `sh collect-opnsense-evidence.sh` réalise les relevés PF et une capture `pflog0` de 30 secondes limitée à ces deux flux. Lancer les sondes pendant cette fenêtre. Il collecte aussi les lignes récentes de `filterlog` si elles existent. Ce script n'a pas été exécuté dans la VM lors de cette reprise ; il ne recharge pas le pare-feu et ne vide aucun état ni journal.
 

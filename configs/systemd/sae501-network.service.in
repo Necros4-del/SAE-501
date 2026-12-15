@@ -6,7 +6,7 @@ Before=libvirtd.service virtqemud.service docker.service
 
 [Service]
 Type=oneshot
-ExecStart=@PROJECT_DIR@/scripts/setup-network.sh --apply
+ExecStart="@PROJECT_DIR@/scripts/setup-network.sh" --apply
 RemainAfterExit=yes
 
 [Install]

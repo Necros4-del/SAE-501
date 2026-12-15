@@ -5,7 +5,7 @@ Requires=sae501-network.service
 
 [Service]
 Type=oneshot
-ExecStart=@PROJECT_DIR@/scripts/setup-admin-macvlan.sh --apply
+ExecStart="@PROJECT_DIR@/scripts/setup-admin-macvlan.sh" --apply
 RemainAfterExit=yes
 
 [Install]

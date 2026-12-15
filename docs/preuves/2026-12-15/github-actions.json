@@ -1,0 +1,9 @@
+{
+  "workflow": "SAE501 - Sources et secrets",
+  "commit": "e3cd823b5ae3c1112b89b01b8b45220a52e88fa9",
+  "branch": "main",
+  "conclusion": "success",
+  "duration_seconds": 31,
+  "evidence_source": "Validation communiquée par le binôme après consultation de GitHub Actions",
+  "observed_by_agent_via_api": false
+}

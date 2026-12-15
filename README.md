@@ -53,7 +53,7 @@ Pour préparer seulement les fichiers sans créer l'infrastructure : `./deploy.s
 
 Les neuf conteneurs ont été recréés avec la configuration durcie après sauvegarde et vérification des vraies données. Les tests fonctionnels, les limites dans le noyau, la persistance et l’arrêt/redémarrage contrôlé de client2 passent. OPNsense reste actif et inchangé. Le rapport final détaille les preuves et les limites.
 
-Grafana est accessible sur **http://100.125.77.27:3300/** par un relais utilisateur réservé à Tailscale. La page de connexion et la santé de la base ont été vérifiées depuis l'hôte. Le test dans le navigateur distant reste à faire. La console DrashSERVER n'a pas été modifiée.
+Grafana est accessible sur **http://100.125.77.27:3300/** par un relais utilisateur réservé à Tailscale. La page de connexion a réellement été rendue dans Chromium le 15 décembre. Les neuf requêtes de panneaux et les alertes sont valides ; le rendu du tableau authentifié reste à contrôler avec les identifiants actuels. La console DrashSERVER n'a pas été modifiée.
 
 ```bash
 ./deploy.sh --check
@@ -69,7 +69,7 @@ Les vérifications du laboratoire décrites ici ont été réalisées le **14 d�
 
 ## GitHub Actions
 
-Le workflow [Sources et secrets](.github/workflows/checks.yml) prépare une installation neuve, contrôle les sources, exécute les tests hors infrastructure et audite les sources et l'historique avec Gitleaks. Il utilise un runner GitHub, une image et une action fixées par empreinte, sans accès à drashserver ni à la clé de déploiement. Il ne déploie rien. Le workflow passe Actionlint ; le binôme vérifiera l'exécution réelle dans [Actions](https://github.com/Necros4-del/SAE-501/actions). L'ancien `.gitlab-ci.yml` est conservé comme modèle historique.
+Le workflow [Sources et secrets](.github/workflows/checks.yml) prépare une installation neuve, contrôle les sources, exécute les tests hors infrastructure et audite les sources et l'historique avec Gitleaks. Il utilise un runner GitHub, une image et une action fixées par empreinte, sans accès à drashserver ni à la clé de déploiement. Il ne déploie rien. Le binôme a confirmé sa **réussite réelle en 31 secondes sur main/e3cd823** dans [Actions](https://github.com/Necros4-del/SAE-501/actions). L'ancien `.gitlab-ci.yml` est conservé comme modèle historique.
 
 ## Documents
 
@@ -83,6 +83,9 @@ Le workflow [Sources et secrets](.github/workflows/checks.yml) prépare une inst
 - [Démonstration de vingt minutes](docs/demonstration.md)
 - [Audit OPNsense et collecte des preuves](docs/opnsense.md)
 - [Publication GitHub et GitHub Actions](docs/publication-github.md)
+- [Bilan de clôture et seules opérations humaines restantes](docs/cloture-technique.md)
+- [Preuves, captures et rapports centralisés](docs/preuves/2026-12-15/README.md)
+- [Récupération sécurisée du compte Grafana, non appliquée](docs/grafana-recuperation.md)
 
 ## Préparation et application
 

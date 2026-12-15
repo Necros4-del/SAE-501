@@ -1,0 +1,101 @@
+{
+  "created_at": "2026-12-15T10:33:06.749264+00:00",
+  "files": [
+    {
+      "file": "tests/functional-20261214T145119Z.json",
+      "origin": "Rapport réellement exécuté le 14 décembre ; original conservé dans tests/results",
+      "sha256": "0cf5a8e810bf6057599cf0b996a7be90ed3b14a96be87bfdf7a0d55415fc9189",
+      "bytes": 2170
+    },
+    {
+      "file": "tests/runtime-security-20261214T141513Z.json",
+      "origin": "Rapport réellement exécuté le 14 décembre ; original conservé dans tests/results",
+      "sha256": "baaea963424039591349c0036e7a08cc83e19b6d8719481324b917aa8fa809ea",
+      "bytes": 7454
+    },
+    {
+      "file": "tests/persistence-20261214T141015Z.json",
+      "origin": "Rapport réellement exécuté le 14 décembre ; original conservé dans tests/results",
+      "sha256": "07b98989cca05081fddf3b8ace008a640f396077701b52cb7d96d44a34505d32",
+      "bytes": 612
+    },
+    {
+      "file": "tests/stopped-20261214T134629Z.json",
+      "origin": "Rapport réellement exécuté le 14 décembre ; original conservé dans tests/results",
+      "sha256": "4be1cc395d4fb40b380b324ba80ce52a03d51a4fe4942b867f98107228c4a6f2",
+      "bytes": 165
+    },
+    {
+      "file": "tests/recovery-20261214T135001Z.json",
+      "origin": "Rapport réellement exécuté le 14 décembre ; original conservé dans tests/results",
+      "sha256": "ed47666aba8f308722753bed7ada58eabca7f995eb007a867ff802b5620a674b",
+      "bytes": 311
+    },
+    {
+      "file": "tests/captures-20261214T134429Z.json",
+      "origin": "Rapport réellement exécuté le 14 décembre ; original conservé dans tests/results",
+      "sha256": "4aa55bbadd23276be1796290e043bf49ca81ef6681b3b1edfd351f66f7f4224f",
+      "bytes": 1067
+    },
+    {
+      "file": "reseau/20261214T134429Z-dns-http.pcap",
+      "origin": "Capture réelle du 14 décembre, relue sans nouveau trafic : 18 paquets",
+      "sha256": "e04243a1f27469a2c05e0368c7f392a45e4f7aa4b69c5c05a29bd1a5e668b509",
+      "bytes": 2174
+    },
+    {
+      "file": "reseau/20261214T134429Z-ssh-interdit.pcap",
+      "origin": "Capture réelle du 14 décembre, relue sans nouveau trafic : 3 paquets",
+      "sha256": "3e635fc65688bbc9cb59e43203a11a0bf3609663222154fe8600c9a29585f3f6",
+      "bytes": 294
+    },
+    {
+      "file": "reseau/20261214T134429Z-ssh-admin.pcap",
+      "origin": "Capture réelle du 14 décembre, relue sans nouveau trafic : 43 paquets",
+      "sha256": "de7a99e40879fb546f3323625cc9dbd7a033bbe85b5d1020c12c7399a026083f",
+      "bytes": 11056
+    },
+    {
+      "file": "grafana/panneaux-metriques-alertes.json",
+      "origin": "Requêtes réellement exécutées le 15 décembre via Prometheus ; pas une preuve de rendu authentifié",
+      "sha256": "7c3391481f6731113b410bbf4763e20632883f83025703e884245dd6a2c021f6",
+      "bytes": 3298
+    },
+    {
+      "file": "captures/grafana-connexion.png",
+      "origin": "Capture réelle Chromium du 15 décembre : page de connexion, sans identifiant saisi",
+      "sha256": "f563a0a694ed4f1dca211efc1c08e8898b59155e3b40d898e499ac4e370aa330",
+      "bytes": 815804
+    },
+    {
+      "file": "captures/opnsense-console.png",
+      "origin": "Capture réelle libvirt du 15 décembre : interfaces et invite login, pas de preuve PF actif",
+      "sha256": "8c83e0d59b9ffbd25cb8b7044863f5c10eceeca08c3a7c2e7cf207c7777150d9",
+      "bytes": 9656
+    },
+    {
+      "file": "opnsense/audit-xml-sans-secrets.json",
+      "origin": "Audit autorisé du XML local daté du 5 novembre ; aucun secret dans le relevé",
+      "sha256": "fb0291e978b8c48b6df1f176d0693f1e64d7becfa66c875f7db0f0136e13d156",
+      "bytes": 5292
+    },
+    {
+      "file": "tests/cadvisor-sans-sockets.json",
+      "origin": "Essai isolé réellement exécuté le 14 décembre ; profil actif inchangé",
+      "sha256": "eec8915f1c839c81d0f7ff67ade72e7aca45521fcde6b2cd7da5680814cfcfc7",
+      "bytes": 984
+    },
+    {
+      "file": "reproductibilite/clone-github.json",
+      "origin": "Clone neuf réellement récupéré depuis GitHub et vérifié le 15 décembre",
+      "sha256": "6174105a05c555a980612379ee916256c66a1a39c16d970009258e9aa42dc145",
+      "bytes": 549
+    },
+    {
+      "file": "github-actions.json",
+      "origin": "Succès réel confirmé par le binôme dans son navigateur ; aucun journal ou numéro de run inventé",
+      "sha256": "14f5eaf8509159b4e70dad75b5d5aab1ba2c672936601c779a120b23db780fb7",
+      "bytes": 316
+    }
+  ]
+}

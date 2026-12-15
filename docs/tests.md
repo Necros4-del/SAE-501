@@ -121,3 +121,13 @@ L’endpoint brut cAdvisor expose encore 2 noms hors SAE, sans les afficher dans
 - Import/installateur OPNsense et reconstruction complète sur une autre machine.
 - Lecture visuelle depuis le navigateur distant et démonstration orale.
 - Participation Git effective des deux étudiants.
+
+## Clôture du 15 décembre
+
+Le workflow GitHub Actions **SAE501 - Sources et secrets** a réellement réussi en **31 secondes** sur `main`, commit `e3cd823`, selon la confirmation du binôme après consultation de GitHub. Ce résultat distant complète les contrôles locaux sans être attribué à une lecture API par l'agent.
+
+Le nouveau contrôle `tests/check-dashboard.py` vérifie les expressions des neuf panneaux, leurs séries sur quinze minutes et les alertes. Au relevé du 15 décembre, tous passent : neuf CPU, neuf RAM, neuf états à 1, total actif 9, absent 0, collecte et configuration valides, durée de collecte disponible, zéro échec d'évaluation. Les douze règles sont chargées, les deux alertes saines et inactives. Aucun nouvel arrêt de client2 n'a été effectué.
+
+Chromium a réellement rendu la page de connexion Grafana en HTTP 200. La tentative avec les identifiants d'initialisation a reçu HTTP 401. La capture publiée représente donc la page de connexion et pas le tableau authentifié. La récupération du mot de passe est préparée mais non appliquée ; son aide CLI, ses options et l'ID administrateur dans la sauvegarde ont été contrôlés sans modification de base.
+
+Un clone neuf direct de GitHub e3cd823 passe la préparation et les contrôles hors infrastructure ; les deux modèles systemd pour les chemins avec espaces ont été corrigés et analysés sans installation. La reconstruction d'une nouvelle VM reste non exécutée. Les rapports et les trois PCAP du 14 décembre ont été centralisés et relus, sans rejouer leurs scénarios. Voir [le dossier de preuves](preuves/2026-12-15/README.md) et [le bilan de clôture](cloture-technique.md).

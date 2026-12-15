@@ -1,0 +1,169 @@
+{
+  "observed_at": "2026-12-15T10:28:36.416198+00:00",
+  "source": "Prometheus via sae-admin ; expressions du tableau versionné",
+  "dashboard_uid": "sae501-containers",
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU des conteneurs — moyenne sur 5 minutes",
+      "passed": true,
+      "series": 9,
+      "values": [
+        0.0024469660305478738,
+        0.006602930239743606,
+        0.0,
+        0.0,
+        0.004420792881309123,
+        0.020327351623578706,
+        0.006864387008316169,
+        0.0027398621271494897,
+        0.005353003338198296
+      ],
+      "names": [
+        "sae-admin",
+        "sae-cadvisor",
+        "sae-client1",
+        "sae-client2",
+        "sae-dns",
+        "sae-grafana",
+        "sae-prometheus",
+        "sae-ssh",
+        "sae-web"
+      ],
+      "range_series": 9,
+      "minimum_samples": 61
+    },
+    {
+      "id": 2,
+      "title": "Mémoire des conteneurs",
+      "passed": true,
+      "series": 9,
+      "values": [
+        1064960.0,
+        30314496.0,
+        385024.0,
+        454656.0,
+        16457728.0,
+        448552960.0,
+        62750720.0,
+        9703424.0,
+        8192000.0
+      ],
+      "names": [
+        "sae-admin",
+        "sae-cadvisor",
+        "sae-client1",
+        "sae-client2",
+        "sae-dns",
+        "sae-grafana",
+        "sae-prometheus",
+        "sae-ssh",
+        "sae-web"
+      ],
+      "range_series": 9,
+      "minimum_samples": 61
+    },
+    {
+      "id": 3,
+      "title": "Conteneurs actifs / 9",
+      "passed": true,
+      "series": 1,
+      "values": [
+        9.0
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Collecteur disponible",
+      "passed": true,
+      "series": 1,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Configuration Prometheus valide",
+      "passed": true,
+      "series": 1,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Conteneurs absents",
+      "passed": true,
+      "series": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "id": 7,
+      "title": "État des neuf conteneurs : 1 actif, 0 absent",
+      "passed": true,
+      "series": 9,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "names": [
+        "sae-admin",
+        "sae-cadvisor",
+        "sae-client1",
+        "sae-client2",
+        "sae-dns",
+        "sae-grafana",
+        "sae-prometheus",
+        "sae-ssh",
+        "sae-web"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Collecte cAdvisor : durée",
+      "passed": true,
+      "series": 1,
+      "values": [
+        0.010732198
+      ],
+      "range_series": 1,
+      "minimum_samples": 61
+    },
+    {
+      "id": 9,
+      "title": "Échecs d’évaluation des règles",
+      "passed": true,
+      "series": 1,
+      "values": [
+        0.0
+      ]
+    }
+  ],
+  "rules_loaded": 12,
+  "alert_rules": [
+    {
+      "name": "SAECollecteurIndisponible",
+      "state": "inactive",
+      "health": "ok"
+    },
+    {
+      "name": "SAEConteneurAbsent",
+      "state": "inactive",
+      "health": "ok"
+    }
+  ],
+  "active_alerts": 0,
+  "alerts_ok": true,
+  "visual_dashboard_verified": false,
+  "stopped_container_retested": false,
+  "passed": true
+}

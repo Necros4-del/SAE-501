@@ -1,0 +1,18 @@
+{
+  "observed_at": "2026-12-14T14:10:15.672404+00:00",
+  "checks": {
+    "nine_containers_recreated": true,
+    "nine_containers_running": true,
+    "prometheus_original_volume_reused": true,
+    "grafana_original_volume_reused": true,
+    "prometheus_historical_point_1": true,
+    "prometheus_historical_point_2": true,
+    "ssh_identity_preserved": true,
+    "grafana_sqlite_integrity": true,
+    "grafana_users_and_credentials_preserved": true,
+    "grafana_dashboards_preserved": true,
+    "grafana_dashboard_content_matches_sources": true,
+    "grafana_datasources_preserved": true
+  },
+  "passed": true
+}

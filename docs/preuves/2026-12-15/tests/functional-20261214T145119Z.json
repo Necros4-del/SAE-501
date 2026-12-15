@@ -1,0 +1,105 @@
+{
+  "observed_at": "20261214T145119Z",
+  "results": [
+    {
+      "test": "neuf conteneurs actifs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "OPNsense actif",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "passerelle USERS",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "résolution DNS locale",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "HTTP 10.10.20.20",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "HTTP web.sae.test",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "SSH ADMIN par clé et identité vérifiée",
+      "passed": true,
+      "detail": "code 0"
+    },
+    {
+      "test": "clé hôte SSH protégée contre adminuser",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "SSH mot de passe refusé",
+      "passed": true,
+      "detail": "code 255"
+    },
+    {
+      "test": "SSH root refusé",
+      "passed": true,
+      "detail": "code 255"
+    },
+    {
+      "test": "SSH USERS interdit",
+      "passed": true,
+      "detail": "code 1, durée 3.2s ; preuve de filtrage réseau, sans attribution à une règle"
+    },
+    {
+      "test": "Grafana USERS interdit",
+      "passed": true,
+      "detail": "code 1, durée 3.2s ; preuve de filtrage réseau, sans attribution à une règle"
+    },
+    {
+      "test": "Grafana base saine",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "Prometheus prêt",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "cAdvisor collecté",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "neuf conteneurs dans Prometheus",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "container_cpu_usage_seconds_total",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "container_memory_usage_bytes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "aucune série active hors SAE après filtrage",
+      "passed": true,
+      "detail": "nombre 0"
+    },
+    {
+      "test": "règles SAE chargées",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

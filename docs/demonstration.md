@@ -2,6 +2,8 @@
 
 Ce déroulé est une préparation, pas un compte rendu de démonstration déjà effectuée.
 
+Pour le compte rendu final, ouvrir [le dossier de preuves](preuves/2026-12-15/README.md) et [le bilan de clôture](cloture-technique.md). Les PCAP et rapports y sont directement disponibles. GitHub Actions est confirmé réussi sur e3cd823 en 31 secondes. Avant l'oral, les seules connexions encore nécessaires sont Grafana pour ses captures et OPNsense pour PF/les journaux. Les tests backend des neuf panneaux sont déjà validés ; ne pas présenter la capture de connexion comme une capture du tableau.
+
 | Temps | Présentation et preuve |
 |---|---|
 | 0–3 min | Schéma logique : WAN libvirt, OPNsense, trois bridges/macvlan, neuf IP et rôles |
@@ -39,7 +41,7 @@ Montrer neuf conteneurs et quatre cartes de la VM. Présenter les commits humain
 docker exec sae-client1 dig +time=2 +tries=1 web.sae.test
 docker exec sae-client1 curl -I --max-time 5 http://10.10.20.20/
 docker exec sae-client1 curl --fail --max-time 5 http://web.sae.test/
-tcpdump -nn -r pcaps/20261214T134429Z-dns-http.pcap -c 18
+tcpdump -nn -r docs/preuves/2026-12-15/reseau/20261214T134429Z-dns-http.pcap -c 18
 ```
 
 Expliquer la requête/réponse DNS puis l'ouverture TCP et HTTP. La capture est la vraie capture du 14 décembre après durcissement, pas une capture annoncée comme nouvelle.
@@ -67,7 +69,7 @@ Attendus : `adminuser`, puis deux refus `Permission denied (publickey)` avec cod
 
 ```bash
 python3 tests/probe-opnsense.py
-tcpdump -nn -r pcaps/20261214T134429Z-ssh-interdit.pcap
+tcpdump -nn -r docs/preuves/2026-12-15/reseau/20261214T134429Z-ssh-interdit.pcap
 ```
 
 Dans Live View, source `10.10.10.10`, action `block`, retrouver ces deux tentatives. Présenter heure, interface et identifiant de règle, puis le refus par défaut et les exceptions dans le relevé PF. Les timeouts et SYN seuls ne prouvent pas l'identité de la règle. Cette partie doit être préparée avec les vrais relevés avant l'oral.
@@ -78,7 +80,7 @@ Dans Live View, source `10.10.10.10`, action `block`, retrouver ces deux tentati
 python3 scripts/grafana-access.py status
 docker exec sae-admin curl --fail --silent http://10.10.30.20:9090/-/ready
 docker exec sae-admin curl --fail --silent 'http://10.10.30.20:9090/api/v1/query?query=up%7Bjob%3D%22cadvisor%22%7D'
-cat tests/results/stopped-20261214T134629Z.json
+cat docs/preuves/2026-12-15/tests/stopped-20261214T134629Z.json
 ```
 
 Le dernier fichier est la preuve antérieure : le dire explicitement. Si l'essai B est refait, utiliser aussi son résultat affiché et son nouveau rapport. Vérifier que B a terminé et que client2 est revenu avant de quitter la démonstration.
@@ -97,8 +99,8 @@ Commenter au moins cinq mesures : segmentation, SSH sans mot de passe, root refu
 
 ```bash
 python3 tests/check-sources.py --offline
-cat tests/results/fresh-clone-20261214T144522Z.json
-cat tests/results/persistence-20261214T141015Z.json
+cat docs/preuves/2026-12-15/reproductibilite/clone-github.json
+cat docs/preuves/2026-12-15/tests/persistence-20261214T141015Z.json
 docker compose ps --all
 ```
 

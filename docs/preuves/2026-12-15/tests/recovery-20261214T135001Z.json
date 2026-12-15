@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-12-14T13:50:01.271682+00:00",
+  "checks": {
+    "client2_dns_after_restart": true,
+    "client2_http_after_restart": true,
+    "nine_expected_running": true,
+    "client2_alert_cleared": true,
+    "other_containers_unchanged": true
+  },
+  "passed": true,
+  "other_container_count": 2
+}

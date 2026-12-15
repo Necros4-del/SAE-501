@@ -1,0 +1,44 @@
+{
+  "observed_at": "2026-12-14T14:43:15.154488+00:00",
+  "with_proc": false,
+  "socketless": true,
+  "passed": true,
+  "metrics": {
+    "container_last_seen": [
+      "sae-admin",
+      "sae-cadvisor",
+      "sae-client1",
+      "sae-client2",
+      "sae-dns",
+      "sae-grafana",
+      "sae-prometheus",
+      "sae-ssh",
+      "sae-web"
+    ],
+    "container_cpu_usage_seconds_total": [
+      "sae-admin",
+      "sae-cadvisor",
+      "sae-client1",
+      "sae-client2",
+      "sae-dns",
+      "sae-grafana",
+      "sae-prometheus",
+      "sae-ssh",
+      "sae-web"
+    ],
+    "container_memory_usage_bytes": [
+      "sae-admin",
+      "sae-cadvisor",
+      "sae-client1",
+      "sae-client2",
+      "sae-dns",
+      "sae-grafana",
+      "sae-prometheus",
+      "sae-ssh",
+      "sae-web"
+    ],
+    "container_network_receive_bytes_total": []
+  },
+  "other_docker_ids_in_samples": 0,
+  "mapping_note": "IDs actuels rapproch\u00e9s c\u00f4t\u00e9 test ; pas de labels name natifs"
+}
