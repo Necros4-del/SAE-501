@@ -1,0 +1,50 @@
+name: SAE501 - Sources et secrets
+
+"on":
+  push:
+    branches: [main, finalisation-sae501-20261214]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    name: Sources, reconstruction hors infrastructure et secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      # Git doit être installé AVANT checkout pour obtenir l'historique complet.
+      - name: Installer les outils publics
+        run: |
+          apt-get update -qq
+          apt-get install --no-install-recommends -y git openssh-client openssl
+
+      - name: Récupérer le dépôt et son historique
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Installer le lecteur YAML
+        run: python3 -m pip install --no-cache-dir PyYAML==6.0.3
+
+      - name: Préparer une installation neuve
+        run: ./deploy.sh --prepare-fresh
+
+      - name: Vérifier les sources sans Docker ni libvirt
+        run: python3 tests/check-sources.py --without-compose
+
+      - name: Tester la préparation OPNsense et les protections des secrets
+        run: python3 -m unittest discover -s tests -p 'test_offline_*.py'
+
+      - name: Installer Gitleaks depuis une archive vérifiée
+        run: python3 scripts/fetch-gitleaks.py
+
+      - name: Auditer les secrets des sources et de l'historique
+        run: python3 scripts/check-publication.py

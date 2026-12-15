@@ -1,5 +1,7 @@
 # Préparer la publication sur le GitLab du binôme
 
+**Document historique, remplacé par [la procédure GitHub](publication-github.md).** Le binôme a finalement choisi GitHub. Les indications « aucun distant » et « aucun envoi » ci-dessous décrivent l'état avant ce choix ; elles ne constituent pas l'état courant. Le modèle `.gitlab-ci.yml` est conservé, mais la CI utilisée est GitHub Actions.
+
 Le dépôt local initial avait quatre commits sur `main`, tous du même étudiant. Cette branche est conservée. La branche de finalisation est `finalisation-sae501-20261214`. Aucun distant n'est configuré et aucun envoi n'a été effectué. L'URL du GitLab du binôme reste à fournir ; ne pas utiliser un dépôt tiers portant le même nom.
 
 ## Contrôle des secrets

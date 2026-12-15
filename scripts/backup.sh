@@ -20,7 +20,7 @@ tar -czf "$destination/sources.tar.gz" -C "$PROJECT_DIR" \
     --exclude='configs/opnsense/*.private.xml' --exclude=configs/ssh/admin_key \
     --exclude=configs/ssh/admin_key.pub --exclude=configs/ssh/known_hosts \
     --exclude=tests/results --exclude='__pycache__' \
-    compose.yaml deploy.sh scripts images configs docs tests .gitignore .gitlab-ci.yml .env.example README.md
+    compose.yaml deploy.sh scripts images configs docs tests .github .gitignore .gitlab-ci.yml .env.example README.md
 if [[ $mode == --data ]]; then
     volumes=$(python3 - "$PROJECT_DIR" <<'PY'
 import json,subprocess,sys

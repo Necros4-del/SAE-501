@@ -4,10 +4,10 @@ La partie Docker a été reconstruite et appliquée sur le laboratoire, avec des
 
 ## Sources et prérequis locaux
 
-Les changements sont dans la branche `finalisation-sae501-20261214` ; choisir cette branche pour la copie de finalisation. Aucun dépôt distant n'est configuré. Le dépôt GitLab `nicolas_lorang/sae501` est sans rapport avec ce projet. Le dossier du clone peut être choisi librement, y compris avec des espaces. Les scripts retrouvent leur racine depuis leur emplacement.
+Le dépôt du binôme est `git@github.com:Necros4-del/SAE-501.git`. La version finalisée est destinée à `main` ; la branche locale de finalisation est `finalisation-sae501-20261214`. Le dépôt GitLab `nicolas_lorang/sae501` est sans rapport avec ce projet. Le dossier du clone peut être choisi librement, y compris avec des espaces. Les scripts retrouvent leur racine depuis leur emplacement.
 
 ```bash
-git clone --branch finalisation-sae501-20261214 URL_DU_DEPOT_DU_BINOME laboratoire
+git clone --branch main git@github.com:Necros4-del/SAE-501.git laboratoire
 cd laboratoire
 sudo ./scripts/install-deps.sh --apply
 ./scripts/reconstruct.sh --prepare

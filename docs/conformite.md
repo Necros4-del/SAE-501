@@ -17,14 +17,14 @@
 | Sauvegarde/restauration et persistance | validé : archives cohérentes, sommes, SQLite, restauration des vraies bases et historique Prometheus ; contenu du tableau conservé | retour arrière intégral non déclenché, absence d’incident |
 | Infrastructure depuis Git | modèle OPNsense public sans secrets ; deux clones indépendants, secrets neufs, chemins déplacés, supports FAT et Compose vérifiés | installation/import OPNsense et reconstruction complète sur autre hôte |
 | Automatisation maximale | Docker appliqué ; préparation neuve et orchestration hôte ajoutées ; refus de reconstruction sur hôte occupé testé | installateur DVD encore interactif ; parcours complet de la nouvelle VM non exécuté |
-| Publication du dépôt | sources et historique audités par motifs et Gitleaks, aucune détection ; CI de sources préparée | URL GitLab, création du projet, push et pipeline distante par le binôme |
+| Publication du dépôt | GitHub choisi ; clé dédiée vérifiée, accès SSH au dépôt confirmé ; historique initial GitHub intégré sans réécriture ; workflow Actions et audit Gitleaks | exécution distante Actions à vérifier par le binôme dans son navigateur |
 | Contribution des deux étudiants | un seul auteur étudiant identifié dans l’historique initial | vraie contribution et commit du second étudiant ; les commits Codex ne comptent pas |
 | Documentation technique | fournie et mise à jour après application | — |
 | Guide d’exploitation | fourni avec sauvegardes, restauration et secours réellement préparé | — |
 | Rapport de tests | résultats réels, simulations et limites séparés | compléter les preuves OPNsense après accès autorisé |
 | Démonstration vingt minutes | déroulé et preuves préparés | répétition et démonstration orale non effectuées |
 
-Le dépôt n’a pas de distant configuré. La branche initiale `main` est conservée. Aucun dépôt externe sans rapport n’a été récupéré et aucune participation humaine n’a été fabriquée.
+Le distant est maintenant `git@github.com:Necros4-del/SAE-501.git`. Les quatre commits initiaux et le commit initial GitHub `1378ea2` sont conservés dans la fusion. Aucun dépôt externe sans rapport n'a été récupéré et aucune participation humaine n'a été fabriquée. Les réglages SSH/Git sont limités à ce dépôt ; aucune configuration Git globale du serveur n'a été modifiée.
 
 ## Autorisations ciblées pour OPNsense
 
